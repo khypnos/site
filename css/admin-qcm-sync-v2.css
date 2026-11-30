@@ -24,24 +24,24 @@
 .qcm-console-tools{display:flex;gap:8px}
 .qcm-console-tools button{padding:6px 11px;border:1px solid #33495f;border-radius:7px;background:transparent;color:#c5d5e3;font:inherit;font-size:.76rem;cursor:pointer}
 .qcm-console-tools button:hover{background:#1f3347}
-#qcm-log{list-style:none;margin:0;padding:6px 0;height:300px;max-height:55vh;overflow:auto;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-overflow-scrolling:touch}
-#qcm-log li{display:grid;grid-template-columns:68px 1fr;gap:12px;padding:3px 14px}
-#qcm-log li:hover{background:#142333}
-#qcm-log time{color:#6f879d;font-variant-numeric:tabular-nums}
-#qcm-log span{white-space:pre-wrap;overflow-wrap:anywhere}
-#qcm-log li[data-level=ok] span{color:#7fd1ae}
-#qcm-log li[data-level=warn] span{color:#e8c07a}
-#qcm-log li[data-level=error] span{color:#f2959c}
-#qcm-log li[data-level=info] span{color:#d7e3ee}
-#qcm-log li[data-level=sys] span{color:#8fa6ba}
-#qcm-log li.qcm-empty{display:block;color:#6f879d;padding:12px 14px}
+.qcm-console ol{list-style:none;margin:0;padding:6px 0;height:300px;max-height:55vh;overflow:auto;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d7e3ee;-webkit-overflow-scrolling:touch}
+.qcm-console ol li{display:grid;grid-template-columns:68px 1fr;gap:12px;padding:3px 14px}
+.qcm-console ol li:hover{background:#142333}
+.qcm-console ol time{color:#6f879d;font-variant-numeric:tabular-nums}
+.qcm-console ol span{white-space:pre-wrap;overflow-wrap:anywhere}
+.qcm-console ol li[data-level=ok] span{color:#7fd1ae}
+.qcm-console ol li[data-level=warn] span{color:#e8c07a}
+.qcm-console ol li[data-level=error] span{color:#f2959c}
+.qcm-console ol li[data-level=info] span{color:#d7e3ee}
+.qcm-console ol li[data-level=sys] span{color:#8fa6ba}
+.qcm-console ol li.qcm-empty{display:block;color:#6f879d;padding:12px 14px}
 @keyframes qcm-pulse{50%{opacity:.35}}
 @media(max-width:650px){
 .qcm-sync-actions{grid-template-columns:1fr}
 .qcm-sync-actions .qcm-btn{width:100%;min-height:52px}
 .qcm-secret input{max-width:none}
-#qcm-log{height:260px;font-size:12px}
-#qcm-log li{grid-template-columns:54px 1fr;gap:8px;padding:3px 10px}
+.qcm-console ol{height:260px;font-size:12px}
+.qcm-console ol li{grid-template-columns:54px 1fr;gap:8px;padding:3px 10px}
 .qcm-console-tools{width:100%}.qcm-console-tools button{flex:1;padding:9px}
 }
 @media(prefers-reduced-motion:reduce){.qcm-console[data-tone=working] .qcm-dot{animation:none}}
