@@ -38,7 +38,6 @@
   </main>
 </div>
 
-<!-- Modale PDF filigranée pour consulter la correction dans l'annale -->
 <div id="qve-pdf-modal" class="pdf-modal" role="dialog" aria-modal="true" aria-labelledby="qve-pdf-modal-title" aria-hidden="true" tabindex="-1">
   <div class="pdf-modal-header"><span id="qve-pdf-modal-title"></span></div>
   <div id="qve-pdf-canvas-wrap" class="pdf-canvas-wrap"></div>
@@ -74,7 +73,6 @@
     questionIndex: 0,
     seenSentFor: new Set(),
     errorMessage: '',
-    pdfInfoMessage: '',
   };
 
   const annaleIdByYearCache = new Map();
@@ -126,17 +124,6 @@
     const num = question?.numero ? `Question ${question.numero}` : '';
     const detail = [track, num].filter(Boolean).join(' – ') || rawRef || String(question?.id ?? '');
     return { year, detail };
-  }
-
-  function extractQuestionNumberToken(question) {
-    const rawFromField = String(question?.numero_raw ?? question?.numero ?? '').trim();
-    if (rawFromField) {
-      const cleaned = rawFromField.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-      if (cleaned) return cleaned;
-    }
-    const ref = String(question?.reference ?? '');
-    const m = ref.match(/question\s+([A-Za-z0-9]+)/i);
-    return m ? m[1].toUpperCase() : '';
   }
 
   async function getAccessToken() {
@@ -249,90 +236,6 @@
     };
   }
 
-  function normText(s) {
-    return String(s ?? '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .toLowerCase();
-  }
-
-  /**
-   * Parcourt les pages du PDF via getTextContent() en ignorant la "Liste des questions"
-   * et retourne { pageNum, yRatio } de la question ciblée dans le corrigé.
-   */
-async function locateQuestionInPdf(pdfDoc, question) {
-    const targetToken = extractQuestionNumberToken(question);
-    if (!targetToken) return null;
-    const occIndex = Math.max(1, Number(question?.occ_index) || 1);
-
-    let loqPage = 0;
-    const allOccurrences = [];
-
-    for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
-      const page = await pdfDoc.getPage(pageNum);
-      const viewport = page.getViewport({ scale: 1 });
-      const textContent = await page.getTextContent();
-      const rawItems = Array.isArray(textContent.items) ? textContent.items : [];
-
-      const items = rawItems
-        .filter((it) => typeof it?.str === 'string' && it.str.trim() && Array.isArray(it.transform))
-        .map((it) => {
-          const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
-          return {
-            str: it.str.trim(),
-            norm: normText(it.str),
-            x: tx[0],
-            y: tx[5],
-          };
-        })
-        .sort((a, b) => (Math.abs(a.y - b.y) > 5 ? a.y - b.y : a.x - b.x));
-
-      // Regroupement en lignes horizontales approximatives
-      const lines = [];
-      for (const it of items) {
-        const lastLine = lines[lines.length - 1];
-        if (lastLine && Math.abs(lastLine.y - it.y) <= 5) {
-          lastLine.parts.push(it);
-        } else {
-          lines.push({ y: it.y, parts: [it] });
-        }
-      }
-
-      for (const line of lines) {
-        line.parts.sort((a, b) => a.x - b.x);
-        const lineNorm = normText(line.parts.map((p) => p.str).join(' '));
-        if (!loqPage && lineNorm.includes('liste des questions')) {
-          loqPage = pageNum;
-        }
-
-        // Cherche "Question <num>" dans la ligne
-        const regex = /\bquestion\s*[:\-–—.]?\s*([a-z0-9]+)\b/gi;
-        let m;
-        while ((m = regex.exec(lineNorm)) !== null) {
-          const foundToken = String(m[1] || '').replace(/[^a-z0-9]/gi, '').toUpperCase();
-          if (foundToken === targetToken) {
-            const yRatio = Math.max(0, Math.min(1, line.y / (viewport.height || 1) - 0.07));
-            allOccurrences.push({ pageNum, yRatio, lineNorm });
-          }
-        }
-      }
-
-      page.cleanup?.();
-    }
-
-    if (!allOccurrences.length) return null;
-
-    // On exclut la page de "Liste des questions" (et les pages immédiatement collées si c'est la liste)
-    const afterLoq = loqPage > 0
-      ? allOccurrences.filter((occ) => occ.pageNum > loqPage + 1)
-      : allOccurrences;
-
-    const pool = afterLoq.length ? afterLoq : allOccurrences;
-    return pool[Math.min(occIndex - 1, pool.length - 1)];
-  }
-
   function setPdfModalOpen(open) {
     pdfModalEl.classList.toggle('active', open);
     pdfModalEl.setAttribute('aria-hidden', String(!open));
@@ -355,12 +258,29 @@ async function locateQuestionInPdf(pdfDoc, question) {
   async function openCorrectionInPdfModal(question, triggerEl) {
     returnFocusEl = triggerEl ?? document.activeElement;
     state.errorMessage = '';
-    state.pdfInfoMessage = '';
+
+    let targetPage = Number.isInteger(Number(question?.pdf_page)) && Number(question.pdf_page) >= 1
+      ? Number(question.pdf_page)
+      : 1;
+    let targetYRatio = typeof question?.pdf_y_ratio === 'number' && Number.isFinite(question.pdf_y_ratio)
+      ? Math.max(0, Math.min(1, question.pdf_y_ratio))
+      : 0;
 
     try {
       await markQuestionSeen(question.id, state.selectedDomaine);
+      const corrPayload = await callEdgeFunction({
+        method: 'GET',
+        query: { action: 'correction', question_id: question.id },
+      });
+      const corr = corrPayload?.correction;
+      if (corr && Number.isInteger(Number(corr.pdf_page)) && Number(corr.pdf_page) >= 1) {
+        targetPage = Number(corr.pdf_page);
+      }
+      if (corr && typeof corr.pdf_y_ratio === 'number' && Number.isFinite(corr.pdf_y_ratio)) {
+        targetYRatio = Math.max(0, Math.min(1, corr.pdf_y_ratio));
+      }
     } catch (err) {
-      state.errorMessage = err instanceof Error ? err.message : 'Erreur enregistrement vue';
+      state.errorMessage = err instanceof Error ? err.message : 'Erreur chargement correction';
     }
 
     const version = ++pdfVersion;
@@ -388,13 +308,11 @@ async function locateQuestionInPdf(pdfDoc, question) {
         pdfDocByKeyCache.set(cacheKey, pdfDoc);
       }
 
-      const targetPos = await locateQuestionInPdf(pdfDoc, question);
-      if (version !== pdfVersion) return;
-
+      const clampedPage = Math.min(Math.max(1, targetPage), pdfDoc.numPages);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const available = Math.max(120, Math.min(pdfWrapEl.clientWidth - 40, window.innerWidth - 48));
       const userEmail = session.user?.email ?? 'Étudiant';
-      let scrolledToTarget = false;
+      let scrolled = false;
 
       for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
         if (version !== pdfVersion) return;
@@ -435,19 +353,14 @@ async function locateQuestionInPdf(pdfDoc, question) {
         page.cleanup?.();
         if (version !== pdfVersion) return;
 
-        if (!scrolledToTarget && targetPos && pageNum === targetPos.pageNum) {
-          scrolledToTarget = true;
-          const yOffset = Math.round(targetPos.yRatio * box.offsetHeight);
+        if (!scrolled && pageNum === clampedPage) {
+          scrolled = true;
+          const yOffset = Math.round(targetYRatio * box.offsetHeight);
           pdfWrapEl.scrollTo({
             top: Math.max(0, box.offsetTop + yOffset),
             behavior: 'auto',
           });
         }
-      }
-
-      if (!targetPos) {
-        state.pdfInfoMessage = 'Repère exact non trouvé automatiquement : le document complet a été ouvert.';
-        render();
       }
     } catch (err) {
       if (version === pdfVersion) {
@@ -459,7 +372,6 @@ async function locateQuestionInPdf(pdfDoc, question) {
 
   async function loadDomains(domaine = '') {
     state.errorMessage = '';
-    state.pdfInfoMessage = '';
     const cleanDomaine = domaine.trim().replace(/^#/, '').toLowerCase();
     const payload = await callEdgeFunction({
       method: 'GET',
@@ -492,7 +404,6 @@ async function locateQuestionInPdf(pdfDoc, question) {
     if (nextIndex < 0 || nextIndex >= state.questions.length) return;
     state.questionIndex = nextIndex;
     state.errorMessage = '';
-    state.pdfInfoMessage = '';
     render();
   }
 
@@ -564,8 +475,6 @@ async function locateQuestionInPdf(pdfDoc, question) {
             <span class="qve-frame-label">Question</span>
             <div class="qve-frame-body">${forceExternalLinksNewTab(currentQ.enonce_html ?? '')}</div>
           </div>
-
-          ${state.pdfInfoMessage ? `<p class="v2-warning">${escapeHTML(state.pdfInfoMessage)}</p>` : ''}
 
           <div class="qve-actions">
             <button type="button" class="qve-btn qve-btn--primary" id="qve-open-pdf">Consulter la correction dans le PDF</button>
