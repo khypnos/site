@@ -38,18 +38,33 @@
   </main>
 </div>
 
+<!-- Modale PDF filigranée pour consulter la correction dans l'annale -->
+<div id="qve-pdf-modal" class="pdf-modal" role="dialog" aria-modal="true" aria-labelledby="qve-pdf-modal-title" aria-hidden="true" tabindex="-1">
+  <div class="pdf-modal-header"><span id="qve-pdf-modal-title"></span></div>
+  <div id="qve-pdf-canvas-wrap" class="pdf-canvas-wrap"></div>
+  <button type="button" class="pdf-modal-close" id="qve-pdf-modal-close" aria-label="Fermer le document">✕ Fermer</button>
+</div>
+
 <script type="module">
   import { requireAuth, supabase } from '/espace-client/auth.js?v=private-2cdea7db7f164af2';
   import { escapeHTML } from '/espace-client/qcm-access.js?v=private-2cdea7db7f164af2';
+  import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs';
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs';
 
   const SUPABASE_URL = 'https://fbxiynomlxrjasbbcipp.supabase.co';
   const PUBLISHABLE_KEY = supabase.supabaseKey ?? 'sb_publishable_1R_hEWSnFLiy-wpPdvrahw_AxMIg8bJ';
   const FUNCTION_URL = `${SUPABASE_URL}/functions/v1/quiz-annales-ve`;
+  const ANNALES_API_URL = `${SUPABASE_URL}/functions/v1/`;
 
   const session = await requireAuth();
   if (!session) throw new Error('Non authentifié');
 
   const appEl = document.getElementById('qve-app');
+  const pdfModalEl = document.getElementById('qve-pdf-modal');
+  const pdfTitleEl = document.getElementById('qve-pdf-modal-title');
+  const pdfWrapEl = document.getElementById('qve-pdf-canvas-wrap');
+  const pdfCloseEl = document.getElementById('qve-pdf-modal-close');
 
   const state = {
     domaines: [],
@@ -57,10 +72,25 @@
     selectedDomaine: '',
     questions: [],
     questionIndex: 0,
-    correction: null,
     seenSentFor: new Set(),
     errorMessage: '',
+    pdfInfoMessage: '',
   };
+
+  const annaleIdByYearCache = new Map();
+  const pdfDocByKeyCache = new Map();
+  let pdfVersion = 0;
+  let activePdfTask = null;
+  let returnFocusEl = null;
+
+  function safeUrl(value, protocols = ['https:']) {
+    try {
+      const u = new URL(String(value));
+      return protocols.includes(u.protocol) ? u.href : '';
+    } catch {
+      return '';
+    }
+  }
 
   function forceExternalLinksNewTab(html) {
     if (!html) return '';
@@ -96,6 +126,17 @@
     const num = question?.numero ? `Question ${question.numero}` : '';
     const detail = [track, num].filter(Boolean).join(' – ') || rawRef || String(question?.id ?? '');
     return { year, detail };
+  }
+
+  function extractQuestionNumberToken(question) {
+    const rawFromField = String(question?.numero_raw ?? question?.numero ?? '').trim();
+    if (rawFromField) {
+      const cleaned = rawFromField.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      if (cleaned) return cleaned;
+    }
+    const ref = String(question?.reference ?? '');
+    const m = ref.match(/question\s+([A-Za-z0-9]+)/i);
+    return m ? m[1].toUpperCase() : '';
   }
 
   async function getAccessToken() {
@@ -141,8 +182,284 @@
     return await res.json();
   }
 
+  async function callAnnalesApi(route, query = '') {
+    const token = await getAccessToken();
+    const res = await fetch(`${ANNALES_API_URL}${route}${query}`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(45000),
+    });
+    if (res.status === 401) {
+      window.location.href = '/login.html';
+      throw new Error('401');
+    }
+    if (res.status === 403) {
+      throw new Error('ACCES_REFUSE');
+    }
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(payload.error || payload.code || `Erreur HTTP ${res.status}`);
+    }
+    return payload;
+  }
+
+  async function resolvePdfUrlForQuestion(question) {
+    const year = Number(question?.annee);
+    const track = String(question?.track ?? '').toLowerCase();
+    if (!Number.isInteger(year) || !['fondamentale', 'pratique'].includes(track)) {
+      throw new Error('Année ou épreuve manquante sur cette question');
+    }
+
+    let pageId = annaleIdByYearCache.get(year);
+    if (!pageId) {
+      const listData = await callAnnalesApi('get-annales-v2');
+      const items = Array.isArray(listData.annales) ? listData.annales : [];
+      const match = items.find((a) => Number(a.annee_session) === year && !a.locked);
+      if (!match?.notion_page_id) {
+        throw new Error(`Annale ${year} indisponible ou accès non autorisé`);
+      }
+      pageId = match.notion_page_id;
+      annaleIdByYearCache.set(year, pageId);
+    }
+
+    const detailData = await callAnnalesApi(
+      'get-annale-content-v2',
+      `?notion_page_id=${encodeURIComponent(pageId)}`
+    );
+    const content = Array.isArray(detailData.content) ? detailData.content : [];
+    const expectedCaption = track === 'fondamentale' ? 'épreuve fondamentale' : 'épreuve pratique';
+
+    const pdfBlock = content.find((b) => {
+      if (b?.type !== 'pdf' || !safeUrl(b?.url)) return false;
+      const cap = Array.isArray(b.caption)
+        ? b.caption.map((t) => t.text ?? '').join('').toLowerCase()
+        : '';
+      const name = String(b.name ?? '').toLowerCase();
+      return cap.includes(expectedCaption) || name.includes(`_${track}_`);
+    });
+
+    const url = safeUrl(pdfBlock?.url);
+    if (!url) {
+      throw new Error(`PDF enrichi (${track}) introuvable pour ${year}`);
+    }
+    return {
+      url,
+      title: `${detailData.titre || `Annales ${year}`} — ${track === 'fondamentale' ? 'Épreuve fondamentale' : 'Épreuve pratique'}`,
+    };
+  }
+
+  function normText(s) {
+    return String(s ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  /**
+   * Parcourt les pages du PDF via getTextContent() en ignorant la "Liste des questions"
+   * et retourne { pageNum, yRatio } de la question ciblée dans le corrigé.
+   */
+async function locateQuestionInPdf(pdfDoc, question) {
+    const targetToken = extractQuestionNumberToken(question);
+    if (!targetToken) return null;
+    const occIndex = Math.max(1, Number(question?.occ_index) || 1);
+
+    let loqPage = 0;
+    const allOccurrences = [];
+
+    for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+      const page = await pdfDoc.getPage(pageNum);
+      const viewport = page.getViewport({ scale: 1 });
+      const textContent = await page.getTextContent();
+      const rawItems = Array.isArray(textContent.items) ? textContent.items : [];
+
+      const items = rawItems
+        .filter((it) => typeof it?.str === 'string' && it.str.trim() && Array.isArray(it.transform))
+        .map((it) => {
+          const tx = pdfjsLib.Util.transform(viewport.transform, it.transform);
+          return {
+            str: it.str.trim(),
+            norm: normText(it.str),
+            x: tx[0],
+            y: tx[5],
+          };
+        })
+        .sort((a, b) => (Math.abs(a.y - b.y) > 5 ? a.y - b.y : a.x - b.x));
+
+      // Regroupement en lignes horizontales approximatives
+      const lines = [];
+      for (const it of items) {
+        const lastLine = lines[lines.length - 1];
+        if (lastLine && Math.abs(lastLine.y - it.y) <= 5) {
+          lastLine.parts.push(it);
+        } else {
+          lines.push({ y: it.y, parts: [it] });
+        }
+      }
+
+      for (const line of lines) {
+        line.parts.sort((a, b) => a.x - b.x);
+        const lineNorm = normText(line.parts.map((p) => p.str).join(' '));
+        if (!loqPage && lineNorm.includes('liste des questions')) {
+          loqPage = pageNum;
+        }
+
+        // Cherche "Question <num>" dans la ligne
+        const regex = /\bquestion\s*[:\-–—.]?\s*([a-z0-9]+)\b/gi;
+        let m;
+        while ((m = regex.exec(lineNorm)) !== null) {
+          const foundToken = String(m[1] || '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+          if (foundToken === targetToken) {
+            const yRatio = Math.max(0, Math.min(1, line.y / (viewport.height || 1) - 0.07));
+            allOccurrences.push({ pageNum, yRatio, lineNorm });
+          }
+        }
+      }
+
+      page.cleanup?.();
+    }
+
+    if (!allOccurrences.length) return null;
+
+    // On exclut la page de "Liste des questions" (et les pages immédiatement collées si c'est la liste)
+    const afterLoq = loqPage > 0
+      ? allOccurrences.filter((occ) => occ.pageNum > loqPage + 1)
+      : allOccurrences;
+
+    const pool = afterLoq.length ? afterLoq : allOccurrences;
+    return pool[Math.min(occIndex - 1, pool.length - 1)];
+  }
+
+  function setPdfModalOpen(open) {
+    pdfModalEl.classList.toggle('active', open);
+    pdfModalEl.setAttribute('aria-hidden', String(!open));
+    document.getElementById('qve-main').inert = open;
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  function closePdfModal() {
+    pdfVersion++;
+    pdfWrapEl.setAttribute('aria-busy', 'false');
+    const task = activePdfTask;
+    activePdfTask = null;
+    if (task) Promise.resolve(task.destroy()).catch(() => {});
+    setPdfModalOpen(false);
+    pdfWrapEl.replaceChildren();
+    returnFocusEl?.focus();
+  }
+
+  async function openCorrectionInPdfModal(question, triggerEl) {
+    returnFocusEl = triggerEl ?? document.activeElement;
+    state.errorMessage = '';
+    state.pdfInfoMessage = '';
+
+    try {
+      await markQuestionSeen(question.id, state.selectedDomaine);
+    } catch (err) {
+      state.errorMessage = err instanceof Error ? err.message : 'Erreur enregistrement vue';
+    }
+
+    const version = ++pdfVersion;
+    const prevTask = activePdfTask;
+    activePdfTask = null;
+    if (prevTask) Promise.resolve(prevTask.destroy()).catch(() => {});
+    pdfWrapEl.replaceChildren();
+    pdfTitleEl.textContent = 'Chargement du corrigé PDF…';
+    setPdfModalOpen(true);
+    pdfCloseEl.focus();
+
+    try {
+      const { url, title } = await resolvePdfUrlForQuestion(question);
+      if (version !== pdfVersion) return;
+      pdfTitleEl.textContent = title;
+
+      const cacheKey = `${question.annee}-${question.track}`;
+      let pdfDoc = pdfDocByKeyCache.get(cacheKey);
+      if (!pdfDoc) {
+        const loadingTask = pdfjsLib.getDocument({ url, withCredentials: false });
+        activePdfTask = loadingTask;
+        pdfDoc = await loadingTask.promise;
+        activePdfTask = null;
+        if (version !== pdfVersion) return;
+        pdfDocByKeyCache.set(cacheKey, pdfDoc);
+      }
+
+      const targetPos = await locateQuestionInPdf(pdfDoc, question);
+      if (version !== pdfVersion) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const available = Math.max(120, Math.min(pdfWrapEl.clientWidth - 40, window.innerWidth - 48));
+      const userEmail = session.user?.email ?? 'Étudiant';
+      let scrolledToTarget = false;
+
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        if (version !== pdfVersion) return;
+        const page = await pdfDoc.getPage(pageNum);
+        if (version !== pdfVersion) return;
+
+        const base = page.getViewport({ scale: 1 });
+        const cssScale = Math.min(available / base.width, 2);
+        const viewport = page.getViewport({ scale: cssScale * dpr });
+
+        const box = document.createElement('div');
+        box.className = 'pdf-canvas-container';
+        box.dataset.pageNum = String(pageNum);
+        box.style.width = `${Math.floor(base.width * cssScale)}px`;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
+        box.append(canvas);
+
+        const watermark = document.createElement('div');
+        watermark.className = 'pdf-watermark';
+        const text = document.createElement('div');
+        text.className = 'pdf-watermark-text';
+        for (let i = 0; i < 15; i++) {
+          text.append(
+            document.createTextNode(`${userEmail} • Document strictement personnel • Khypnos`),
+            document.createElement('br')
+          );
+        }
+        watermark.append(text);
+        box.append(watermark);
+        pdfWrapEl.append(box);
+
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        page.cleanup?.();
+        if (version !== pdfVersion) return;
+
+        if (!scrolledToTarget && targetPos && pageNum === targetPos.pageNum) {
+          scrolledToTarget = true;
+          const yOffset = Math.round(targetPos.yRatio * box.offsetHeight);
+          pdfWrapEl.scrollTo({
+            top: Math.max(0, box.offsetTop + yOffset),
+            behavior: 'auto',
+          });
+        }
+      }
+
+      if (!targetPos) {
+        state.pdfInfoMessage = 'Repère exact non trouvé automatiquement : le document complet a été ouvert.';
+        render();
+      }
+    } catch (err) {
+      if (version === pdfVersion) {
+        const msg = err instanceof Error ? err.message : 'Impossible d’afficher le PDF.';
+        pdfWrapEl.innerHTML = `<div class="v2-error" role="alert"><p>${escapeHTML(msg)}</p></div>`;
+      }
+    }
+  }
+
   async function loadDomains(domaine = '') {
     state.errorMessage = '';
+    state.pdfInfoMessage = '';
     const cleanDomaine = domaine.trim().replace(/^#/, '').toLowerCase();
     const payload = await callEdgeFunction({
       method: 'GET',
@@ -153,7 +470,6 @@
     state.selectedDomaine = payload.selected_domaine ?? cleanDomaine;
     state.questions = Array.isArray(payload.questions) ? payload.questions : [];
     state.questionIndex = 0;
-    state.correction = null;
 
     render();
   }
@@ -172,29 +488,11 @@
     }
   }
 
-  async function showCorrection() {
-    const q = state.questions[state.questionIndex];
-    if (!q || !state.selectedDomaine) return;
-    state.errorMessage = '';
-
-    try {
-      await markQuestionSeen(q.id, state.selectedDomaine);
-      const corrPayload = await callEdgeFunction({
-        method: 'GET',
-        query: { action: 'correction', question_id: q.id },
-      });
-      state.correction = corrPayload.correction ?? null;
-    } catch (err) {
-      state.errorMessage = err instanceof Error ? err.message : 'Erreur lors du chargement';
-    }
-    render();
-  }
-
   function goToQuestion(nextIndex) {
     if (nextIndex < 0 || nextIndex >= state.questions.length) return;
     state.questionIndex = nextIndex;
-    state.correction = null;
     state.errorMessage = '';
+    state.pdfInfoMessage = '';
     render();
   }
 
@@ -248,7 +546,6 @@
 
     const currentQ = state.questions[state.questionIndex] ?? null;
     const badges = currentQ ? splitQuestionBadges(currentQ) : { year: '', detail: '' };
-    const isCorrectionVisible = Boolean(state.correction);
 
     const workspaceHTML = state.selectedDomaine ? `
       <section class="qve-workspace" aria-label="Question et correction">
@@ -268,35 +565,12 @@
             <div class="qve-frame-body">${forceExternalLinksNewTab(currentQ.enonce_html ?? '')}</div>
           </div>
 
-          ${!isCorrectionVisible ? `
-            <div class="qve-actions">
-              <button type="button" class="qve-btn qve-btn--primary" id="qve-show-correction">Voir la correction Khypnos</button>
-              ${renderNavButtons()}
-            </div>
-          ` : `
-            <div class="qve-frame qve-frame--correction">
-              <span class="qve-frame-label">Correction</span>
-              <div class="qve-frame-body">
-                <div class="qve-reponse">${forceExternalLinksNewTab(state.correction.reponse_html ?? '')}</div>
-                ${state.correction.methodologie_html ? `
-                  <div class="qve-methodologie">
-                    <h3>Point de méthodologie</h3>
-                    <div>${forceExternalLinksNewTab(state.correction.methodologie_html)}</div>
-                  </div>
-                ` : ''}
-                ${state.correction.cours_html ? `
-                  <div class="qve-cours">
-                    <h3>Point de cours</h3>
-                    <div>${forceExternalLinksNewTab(state.correction.cours_html)}</div>
-                  </div>
-                ` : ''}
-              </div>
-            </div>
+          ${state.pdfInfoMessage ? `<p class="v2-warning">${escapeHTML(state.pdfInfoMessage)}</p>` : ''}
 
-            <div class="qve-actions">
-              ${renderNavButtons()}
-            </div>
-          `}
+          <div class="qve-actions">
+            <button type="button" class="qve-btn qve-btn--primary" id="qve-open-pdf">Consulter la correction dans le PDF</button>
+            ${renderNavButtons()}
+          </div>
         ` : '<p class="qve-empty">Aucune question dans ce domaine.</p>'}
       </section>
     ` : '';
@@ -344,8 +618,9 @@
       });
     });
 
-    document.getElementById('qve-show-correction')?.addEventListener('click', () => {
-      void showCorrection();
+    document.getElementById('qve-open-pdf')?.addEventListener('click', (e) => {
+      if (!currentQ) return;
+      void openCorrectionInPdfModal(currentQ, e.currentTarget);
     });
 
     document.getElementById('qve-prev')?.addEventListener('click', () => {
@@ -356,6 +631,14 @@
       goToQuestion(state.questionIndex + 1);
     });
   }
+
+  pdfCloseEl.addEventListener('click', closePdfModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pdfModalEl.classList.contains('active')) {
+      e.preventDefault();
+      closePdfModal();
+    }
+  });
 
   try {
     await loadDomains();
