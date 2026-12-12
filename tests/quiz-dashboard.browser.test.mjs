@@ -66,7 +66,8 @@ test('dashboard complet sans déploiement distant',{skip:!bin&&'Set KHYPNOS_CHRO
   })
   await t.test('formation existante et concours : cartes autorisées inchangées',async()=>{
    state=fresh();state.edge={...state.edge,planLabels:['Vidéothèque','Concours Blanc 1 — Voie Interne'],hasVideo:true,hasAnnales:true,protectedPages:[{href:'/espace-client/page-protegee.html?slug=cb1',titre:'Correction CB1'}]}
-   await open();assert.equal(await page.locator('.video-access-card,.annales-access-card,.notion-link-card').count(),3)
+   await open();assert.equal(await page.locator('.video-access-card,.annales-access-card,.notion-link-card').count(),4)
+   assert.equal(await page.locator('.annales-ve-quiz-card a').getAttribute('href'),'/espace-client/quiz-annales-ve.html')
    assert.equal(await page.locator('.notion-link-card').getAttribute('href'),'/espace-client/page-protegee.html?slug=cb1')
   })
   await t.test('panne lecture échéances : lien QCM conservé, pas de déconnexion ni date inventée',async()=>{
