@@ -137,6 +137,7 @@
     ` : '';
 
     // État vide si aucune ressource
+    // ${annalesVEQuizCardHTML}
     const emptyStateHTML = (!payload.quizStatusUnavailable && !planLabels.some(label => ['quiz_med', 'quiz_rfe'].includes(label)) && !hasVideo && !hasAnnales && !(protectedPages ?? []).length && !payload.quizEntitlements?.length && !payload.qcmSubscriptionActive)
         ? `<p class="notion-empty-state">Aucune ressource disponible pour le moment.</p>`
         : '';
@@ -149,7 +150,7 @@
         </header>
         ${videoCardHTML}
         ${annalesCardHTML}
-        ${annalesVEQuizCardHTML}
+
         ${qcmCardHTML}
         ${protectedPagesHTML}
         ${emptyStateHTML}
