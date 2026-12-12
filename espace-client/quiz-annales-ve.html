@@ -47,9 +47,7 @@
 <script type="module">
   import { requireAuth, supabase } from '/espace-client/auth.js?v=private-2cdea7db7f164af2';
   import { escapeHTML } from '/espace-client/qcm-access.js?v=private-2cdea7db7f164af2';
-  import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs';
-
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs';
+  import { createAnnalesPdfViewer } from '/js/annales-pdf-viewer.js?v=pdf-commun-1';
 
   const SUPABASE_URL = 'https://fbxiynomlxrjasbbcipp.supabase.co';
   const PUBLISHABLE_KEY = supabase.supabaseKey ?? 'sb_publishable_1R_hEWSnFLiy-wpPdvrahw_AxMIg8bJ';
@@ -76,10 +74,6 @@
   };
 
   const annaleIdByYearCache = new Map();
-  const pdfDocByKeyCache = new Map();
-  let pdfVersion = 0;
-  let activePdfTask = null;
-  let returnFocusEl = null;
 
   function safeUrl(value, protocols = ['https:']) {
     try {
@@ -244,19 +238,12 @@
     document.body.style.overflow = open ? 'hidden' : '';
   }
 
-  function closePdfModal() {
-    pdfVersion++;
-    pdfWrapEl.setAttribute('aria-busy', 'false');
-    const task = activePdfTask;
-    activePdfTask = null;
-    if (task) Promise.resolve(task.destroy()).catch(() => {});
-    setPdfModalOpen(false);
-    pdfWrapEl.replaceChildren();
-    returnFocusEl?.focus();
-  }
+  const pdfViewer = createAnnalesPdfViewer({
+    modal: pdfModalEl, titleEl: pdfTitleEl, wrap: pdfWrapEl, closeButton: pdfCloseEl,
+    setOpen: setPdfModalOpen,
+  });
 
   async function openCorrectionInPdfModal(question, triggerEl) {
-    returnFocusEl = triggerEl ?? document.activeElement;
     state.errorMessage = '';
 
     let targetPage = Number.isInteger(Number(question?.pdf_page)) && Number(question.pdf_page) >= 1
@@ -283,91 +270,14 @@
       state.errorMessage = err instanceof Error ? err.message : 'Erreur chargement correction';
     }
 
-    const version = ++pdfVersion;
-    const prevTask = activePdfTask;
-    activePdfTask = null;
-    if (prevTask) Promise.resolve(prevTask.destroy()).catch(() => {});
-    pdfWrapEl.replaceChildren();
-    pdfTitleEl.textContent = 'Chargement du corrigé PDF…';
-    setPdfModalOpen(true);
-    pdfCloseEl.focus();
-
-    try {
-      const { url, title } = await resolvePdfUrlForQuestion(question);
-      if (version !== pdfVersion) return;
-      pdfTitleEl.textContent = title;
-
-      const cacheKey = `${question.annee}-${question.track}`;
-      let pdfDoc = pdfDocByKeyCache.get(cacheKey);
-      if (!pdfDoc) {
-        const loadingTask = pdfjsLib.getDocument({ url, withCredentials: false });
-        activePdfTask = loadingTask;
-        pdfDoc = await loadingTask.promise;
-        activePdfTask = null;
-        if (version !== pdfVersion) return;
-        pdfDocByKeyCache.set(cacheKey, pdfDoc);
-      }
-
-      const clampedPage = Math.min(Math.max(1, targetPage), pdfDoc.numPages);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const available = Math.max(120, Math.min(pdfWrapEl.clientWidth - 40, window.innerWidth - 48));
-      const userEmail = session.user?.email ?? 'Étudiant';
-      let scrolled = false;
-
-      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
-        if (version !== pdfVersion) return;
-        const page = await pdfDoc.getPage(pageNum);
-        if (version !== pdfVersion) return;
-
-        const base = page.getViewport({ scale: 1 });
-        const cssScale = Math.min(available / base.width, 2);
-        const viewport = page.getViewport({ scale: cssScale * dpr });
-
-        const box = document.createElement('div');
-        box.className = 'pdf-canvas-container';
-        box.dataset.pageNum = String(pageNum);
-        box.style.width = `${Math.floor(base.width * cssScale)}px`;
-
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        canvas.style.width = '100%';
-        canvas.style.height = 'auto';
-        box.append(canvas);
-
-        const watermark = document.createElement('div');
-        watermark.className = 'pdf-watermark';
-        const text = document.createElement('div');
-        text.className = 'pdf-watermark-text';
-        for (let i = 0; i < 15; i++) {
-          text.append(
-            document.createTextNode(`${userEmail} • Document strictement personnel • Khypnos`),
-            document.createElement('br')
-          );
-        }
-        watermark.append(text);
-        box.append(watermark);
-        pdfWrapEl.append(box);
-
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-        page.cleanup?.();
-        if (version !== pdfVersion) return;
-
-        if (!scrolled && pageNum === clampedPage) {
-          scrolled = true;
-          const yOffset = Math.round(targetYRatio * box.offsetHeight);
-          pdfWrapEl.scrollTo({
-            top: Math.max(0, box.offsetTop + yOffset),
-            behavior: 'auto',
-          });
-        }
-      }
-    } catch (err) {
-      if (version === pdfVersion) {
-        const msg = err instanceof Error ? err.message : 'Impossible d’afficher le PDF.';
-        pdfWrapEl.innerHTML = `<div class="v2-error" role="alert"><p>${escapeHTML(msg)}</p></div>`;
-      }
-    }
+    await pdfViewer.open({
+      source: triggerEl,
+      email: session.user?.email ?? 'Étudiant',
+      resolve: async () => {
+        const { url, title } = await resolvePdfUrlForQuestion(question);
+        return { url, title, targetPage, targetYRatio };
+      },
+    });
   }
 
   async function loadDomains(domaine = '') {
@@ -541,13 +451,6 @@
     });
   }
 
-  pdfCloseEl.addEventListener('click', closePdfModal);
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && pdfModalEl.classList.contains('active')) {
-      e.preventDefault();
-      closePdfModal();
-    }
-  });
 
   try {
     await loadDomains();
