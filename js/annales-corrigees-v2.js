@@ -1,16 +1,15 @@
 import {loadingFeedback} from '/js/ui-feedback-v2.js?v=private-2cdea7db7f164af2';
 import { recentPublication } from '/js/annales-publication-v2.js?v=private-2cdea7db7f164af2';
 import { supabase, requireAuth } from '/espace-client/auth.js?v=private-2cdea7db7f164af2';
-import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs';
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs';
+import { createAnnalesPdfViewer } from '/js/annales-pdf-viewer.js?v=pdf-commun-1';
 
 // Fixed V2 routes. Student permissions are enforced by the server.
 const API='https://fbxiynomlxrjasbbcipp.supabase.co/functions/v1/';
 const ROUTES=Object.freeze({list:'get-annales-v2',detail:'get-annale-content-v2'});
 const $=id=>document.getElementById(id);
 const labels={disponible:'Disponible',en_cours:'En cours',non_disponible:'Non disponible'};
-let session, currentId, currentEmail, detailVersion=0, pdfVersion=0, listVersion=0;
-let pdfTask=null, returnToList=null, returnToDetail=null;
+let session, currentId, currentEmail, detailVersion=0, listVersion=0;
+let returnToList=null;
 const documents=new Map();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function safeUrl(value,protocols=['https:']){try{const u=new URL(String(value));return protocols.includes(u.protocol)?u.href:'';}catch{return '';}}
@@ -70,7 +69,7 @@ async function loadList(){
 function lockScroll(){const open=$('annale-modal').classList.contains('active')||$('pdf-modal').classList.contains('active');document.documentElement.style.overflow=open?'hidden':'';document.body.style.overflow=open?'hidden':'';}
 function setModal(id,open){$(id).classList.toggle('active',open);$(id).setAttribute('aria-hidden',String(!open));$('annales-main').inert=$('annale-modal').classList.contains('active')||$('pdf-modal').classList.contains('active');$('annale-modal').inert=$('pdf-modal').classList.contains('active');lockScroll();}
 function closeDetail(){$('detail-content').setAttribute('aria-busy','false');detailVersion++;closePdf(false);setModal('annale-modal',false);documents.clear();$('detail-content').replaceChildren();currentId=null;returnToList?.focus();}
-function closePdf(focus=true){$('pdf-canvas-wrap').setAttribute('aria-busy','false');pdfVersion++;const task=pdfTask;pdfTask=null;if(task)Promise.resolve(task.destroy()).catch(()=>{});setModal('pdf-modal',false);$('pdf-canvas-wrap').replaceChildren();if(focus)returnToDetail?.focus();}
+function closePdf(focus=true){pdfViewer.close(focus);}
 function rich(text){return (Array.isArray(text)?text:[]).map(t=>{let s=esc(t.text);if(t.code)s=`<code>${s}</code>`;if(t.bold)s=`<strong>${s}</strong>`;if(t.italic)s=`<em>${s}</em>`;if(t.strike)s=`<s>${s}</s>`;const u=t.href?safeUrl(t.href,['https:','http:','mailto:','tel:']):'';return u?`<a class="inline-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">🔗 ${s}</a>`:s;}).join('');}
 function pdfCard(b,label){
  const url=safeUrl(b?.url);if(!url)return '<p class="v2-warning">PDF indisponible : URL non prise en charge.</p>';
@@ -122,36 +121,20 @@ async function openAnnale(id,source){
  }catch(e){if(version===detailVersion){$('annale-modal-title').textContent='Annale';showError($('detail-content'),e,()=>openAnnale(id));}}
  finally{if(version===detailVersion)stopDetailLoading();}
 }
+const pdfViewer=createAnnalesPdfViewer({
+ modal:$('pdf-modal'),titleEl:$('pdf-modal-title'),wrap:$('pdf-canvas-wrap'),closeButton:$('pdf-modal-close'),
+ setOpen:open=>setModal('pdf-modal',open),protectPage:true
+});
 async function openPdf(doc,source){
  if(!doc)return;
  // Refresh the detail before displaying an expired signed URL. Never silently select a different file.
  if(doc.expires_at&&Date.parse(doc.expires_at)<Date.now()+30000){await openAnnale(currentId);const p=document.createElement('p');p.className='v2-warning';p.textContent='Les liens PDF ont été actualisés. Ouvre à nouveau le document souhaité.';$('detail-content').prepend(p);return;}
- closePdf(false);const version=++pdfVersion;returnToDetail=source;
- $('pdf-modal-title').textContent=doc.label;const stopPdfLoading=loadingFeedback($('pdf-canvas-wrap'),{title:'Ouverture du PDF…',hint:'Téléchargement et préparation du document.'});setModal('pdf-modal',true);$('pdf-modal-close').focus();
- try{
-  const task=pdfjsLib.getDocument({url:doc.url,withCredentials:false});pdfTask=task;
-  const pdf=await task.promise;if(version!==pdfVersion)return;const loadingCard=$('pdf-canvas-wrap').querySelector('.ux-loading');
-  const dpr=Math.min(window.devicePixelRatio||1,2);const available=Math.max(120,Math.min($('pdf-canvas-wrap').clientWidth-40,window.innerWidth-48));
-  for(let pageNum=1;pageNum<=pdf.numPages;pageNum++){
-   if(version!==pdfVersion)return;const page=await pdf.getPage(pageNum);if(version!==pdfVersion)return;
-   const base=page.getViewport({scale:1});const cssScale=Math.min(available/base.width,2);const viewport=page.getViewport({scale:cssScale*dpr});
-   const box=document.createElement('div');box.className='pdf-canvas-container';box.style.width=Math.floor(base.width*cssScale)+'px';
-   const canvas=document.createElement('canvas');canvas.width=Math.floor(viewport.width);canvas.height=Math.floor(viewport.height);canvas.style.width='100%';canvas.style.height='auto';box.append(canvas);
-   const watermark=document.createElement('div');watermark.className='pdf-watermark';const text=document.createElement('div');text.className='pdf-watermark-text';
-   for(let i=0;i<15;i++){text.append(document.createTextNode((currentEmail??session.user?.email??'Administrateur')+' • Document strictement personnel • Khypnos'),document.createElement('br'));}
-   watermark.append(text);box.append(watermark);$('pdf-canvas-wrap').append(box);
-   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;if(version!==pdfVersion)return;if(pageNum===1)loadingCard?.remove();page.cleanup?.();
-  }
- }catch{if(version===pdfVersion){$('pdf-canvas-wrap').innerHTML='<div class="v2-error" role="alert">Impossible d’afficher ce PDF. Ferme le viewer puis recharge l’annale pour obtenir un lien frais.</div>';}}
- finally{if(version===pdfVersion)stopPdfLoading();}
+ await pdfViewer.open({resolve:async()=>({url:doc.url,title:doc.label}),source,email:currentEmail??session.user?.email??'Administrateur'});
 }
-$('detail-close').addEventListener('click',closeDetail);$('pdf-modal-close').addEventListener('click',()=>closePdf());
+$('detail-close').addEventListener('click',closeDetail);
 document.addEventListener('keydown',e=>{
  const modal=$('pdf-modal').classList.contains('active')?$('pdf-modal'):$('annale-modal').classList.contains('active')?$('annale-modal'):null;
  if(e.key==='Escape'&&modal){e.preventDefault();if(modal.id==='pdf-modal')closePdf();else closeDetail();return;}
  if(e.key==='Tab'&&modal){const controls=[...modal.querySelectorAll('button:not(:disabled),a[href],summary,[tabindex="0"]')].filter(x=>x.getClientRects().length);const first=controls[0],last=controls.at(-1);if(!first){e.preventDefault();modal.focus();}else if(e.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus();}}
- // Dissuasive only; browser-side controls are not DRM.
- if((e.ctrlKey||e.metaKey)&&['p','s'].includes(e.key.toLowerCase())){e.preventDefault();alert('Fonction désactivée sur cet espace.');}
 });
-document.addEventListener('contextmenu',e=>e.preventDefault());
 try{session=await requireAuth();if(session)await loadList();}catch(e){showError($('annales-grid'),e,loadList);}
