@@ -23,9 +23,9 @@ export function initDriveScanner({call,actionFeedback,onSelectionChange,onAuthEr
   finally{checking=false;controls();}
  }
  function selectChanged(){
-  if(!available||checking)return;const inputs=[...document.querySelectorAll('#annales-selection input')],count=inputs.filter(i=>i.checked).length;let room=Math.max(0,6-count),added=0,remaining=0;
+  if(!available||checking)return;const inputs=[...document.querySelectorAll('#annales-selection input')],count=inputs.filter(i=>i.checked).length;let room=Math.max(0,4-count),added=0,remaining=0;
   for(const i of items.filter(i=>['changed','new'].includes(i.status.code))){const input=inputs.find(x=>Number(x.dataset.year)===i.year&&x.dataset.track===i.track);if(!input||input.checked)continue;if(room>0){input.checked=true;room--;added++;}else remaining++;}
-  onSelectionChange();message.textContent=added+' épreuve(s) ajoutée(s) à la sélection.'+(remaining?' '+remaining+' autre(s) à traiter après cette génération (maximum 6).':'');
+  onSelectionChange();message.textContent=added+' épreuve(s) ajoutée(s) à la sélection.'+(remaining?' '+remaining+' autre(s) à traiter après cette génération (maximum 4).':'');
  }
  button.addEventListener('click',()=>void check());select.addEventListener('click',selectChanged);
  return {setAvailable(v){available=v;controls();},catalogChanged(){clear();message.textContent='Vérifie les fichiers Drive pour actualiser les signalements.';}};
