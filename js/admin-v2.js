@@ -1,4 +1,4 @@
-import {createQuizPublicationTracker} from '/js/admin-quiz-status-v2.js?v=quiz-suivi-1';
+import {createQuizPublicationTracker} from '/js/admin-quiz-status-v2.js?v=quiz-suivi-2';
 import {initDriveScanner} from '/js/admin-drive-v2.js?v=private-2cdea7db7f164af2-annales4';
 import {initCleanup} from '/js/admin-cleanup-v2.js?v=private-2cdea7db7f164af2';
 import {actionFeedback,loadingFeedback,startClock} from '/js/ui-feedback-v2.js?v=private-2cdea7db7f164af2';
@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g
 const active=new Set(['dispatching','submission_unknown','generation_queued','generating','publication_queued','publishing']);
 const statuses={cleanup_pending:'Nettoyage à reprendre — publication bloquée',cleaned:'Génération nettoyée',dispatching:'Préparation du lancement',submission_unknown:'Soumission à vérifier — ne pas relancer',generation_queued:'Génération en attente',generating:'Génération en cours',awaiting_review:'Aperçus prêts à relire',generation_cancelled:'Demande abandonnée — aucun PDF publiable',generation_failed:'Échec de génération',publication_queued:'Publication en attente',publishing:'Publication en cours',published:'PDF publiés dans Notion — catalogue du site mis à jour',partially_published:'Certains PDF sont publiés dans Notion — autres épreuves à relire',published_cache_pending:'PDF publiés dans Notion — catalogue du site à mettre à jour',publication_attention:'Publication à contrôler avant toute reprise'};
 let allowed=false,jobs=[],current=null,busy=false,refreshing=false,requestId=null,blobUrl=null,loading=false,loadSequence=0,selectedId=null,generationTrackedId=null;
-const quizTracker=createQuizPublicationTracker({call,getCurrent:()=>current,canUse:()=>allowed&&!busy&&!loading&&!refreshing});
+const quizTracker=createQuizPublicationTracker({call,actionFeedback,getCurrent:()=>current,canUse:()=>allowed&&!busy&&!loading&&!refreshing});
 const reviewed=new Map();
 let followUi=null,generationSubmit=null,publicationSubmit=null,previewUi=null;
 const unconfirmedPublications=new Set();
@@ -120,7 +120,7 @@ function renderCurrent(){
  if(generatedItems.length){
   html+='<section class="v2-quiz-publish"><h4>Quiz (images site + questions/corrections Supabase)</h4>';
   html+=generatedItems.map(i=>`<label class="v2-reviewed"><input type="checkbox" data-quiz-key="${esc(i.key)}" checked> ${esc(i.year)} — ${esc(i.track)}</label>`).join('');
-  html+='<button type="button" id="publish-quiz">Publier le quiz</button><div id="quiz-publication-status" class="admin-activity" hidden></div><p>Action distincte de la publication PDF Notion : synchronise les images vers le dépôt du site et met à jour les questions et corrections du quiz dans Supabase.</p></section>';
+  html+='<div class="ux-action-row"><button type="button" id="publish-quiz">Publier le quiz</button><div class="ux-action-feedback" hidden></div><a id="quiz-actions-link" href="https://github.com/khypnos/publi_khypnos/actions/workflows/admin-annales-quiz-publish-v2.yml" target="_blank" rel="noopener noreferrer">Voir l’exécution dans GitHub Actions ↗</a></div><div id="quiz-publication-status" hidden></div><p>Action distincte de la publication PDF Notion : synchronise les images vers le dépôt du site et met à jour les questions et corrections du quiz dans Supabase.</p></section>';
  }
  if(j.status==='published_cache_pending')html+='<button type="button" id="retry-refresh">Réessayer la mise à jour du catalogue du site</button><p>Les PDF sont déjà publiés dans la base de données Notion. Ce bouton met seulement à jour leur affichage dans la base du site, sans les publier à nouveau.</p>';
  if(j.status==='publication_attention')html+='<p class="v2-warning">Le résultat de la publication est incertain. Vérifie les PDF dans la base de données Notion et demande une vérification technique avant de réessayer. Aucune nouvelle publication ne sera lancée automatiquement.</p>';
