@@ -40,29 +40,33 @@
 }
 
 /* ============================================================
-   1. iOS / Safe-area — bande qui remplit le notch dès le chargement
+   1. iOS / Safe-area — le fond du header atteint le bord de l’écran
    ============================================================ */
 html {
-  background: var(--c-bg);  /* couleur visible derrière la barre transparente */
+  background: var(--c-navy); /* repli pour les zones gérées par Safari */
+}
+/* Les gouttières de défilement ne doivent pas couper le header sur mobile. */
+@media (max-width: 1200px) {
+  html { scrollbar-gutter: auto; }
 }
 body {
   background: var(--c-bg);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Bande fixe en haut qui couvre la safe-area du notch */
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: env(safe-area-inset-top, 0px);
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid rgba(26, 47, 79, 0.04);
-  z-index: 9998; /* juste sous la navbar (qui est à 9999) */
-  pointer-events: none;
+/* Le header conserve un seul dégradé continu ; pas de bande fixe blanche.
+   Le contenu et la navigation restent à l’intérieur des zones sûres. */
+.headerbis {
+  padding-top: calc(100px + env(safe-area-inset-top, 0px));
+  padding-left: max(10px, env(safe-area-inset-left, 0px));
+  padding-right: max(10px, env(safe-area-inset-right, 0px));
+}
+.overlay-nav {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+.container {
+  width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
 }
 
 /* ============================================================
