@@ -1,3 +1,4 @@
+import {createQuizPublicationTracker} from '/js/admin-quiz-status-v2.js?v=quiz-suivi-1';
 import {initDriveScanner} from '/js/admin-drive-v2.js?v=private-2cdea7db7f164af2-annales4';
 import {initCleanup} from '/js/admin-cleanup-v2.js?v=private-2cdea7db7f164af2';
 import {actionFeedback,loadingFeedback,startClock} from '/js/ui-feedback-v2.js?v=private-2cdea7db7f164af2';
@@ -8,31 +9,13 @@ const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g
 const active=new Set(['dispatching','submission_unknown','generation_queued','generating','publication_queued','publishing']);
 const statuses={cleanup_pending:'Nettoyage à reprendre — publication bloquée',cleaned:'Génération nettoyée',dispatching:'Préparation du lancement',submission_unknown:'Soumission à vérifier — ne pas relancer',generation_queued:'Génération en attente',generating:'Génération en cours',awaiting_review:'Aperçus prêts à relire',generation_cancelled:'Demande abandonnée — aucun PDF publiable',generation_failed:'Échec de génération',publication_queued:'Publication en attente',publishing:'Publication en cours',published:'PDF publiés dans Notion — catalogue du site mis à jour',partially_published:'Certains PDF sont publiés dans Notion — autres épreuves à relire',published_cache_pending:'PDF publiés dans Notion — catalogue du site à mettre à jour',publication_attention:'Publication à contrôler avant toute reprise'};
 let allowed=false,jobs=[],current=null,busy=false,refreshing=false,requestId=null,blobUrl=null,loading=false,loadSequence=0,selectedId=null,generationTrackedId=null;
+const quizTracker=createQuizPublicationTracker({call,getCurrent:()=>current,canUse:()=>allowed&&!busy&&!loading&&!refreshing});
 const reviewed=new Map();
 let followUi=null,generationSubmit=null,publicationSubmit=null,previewUi=null;
 const unconfirmedPublications=new Set();
 let cleanupUi=null,driveUi=null;
 const reviewPanel=$('review-panel');
 const generationStates=new Set(['dispatching','submission_unknown','generation_queued','generating']);
-const QUIZ_PUBLISH_WORKFLOW_URL='https://github.com/khypnos/publi_khypnos/actions/workflows/admin-annales-quiz-publish-v2.yml';
-const quizPublishRuns=new Map();
-function quizPublishRunUrl(runId,attempt=null){
- const id=Number(runId);
- if(Number.isSafeInteger(id)&&id>0){
-  const att=Number(attempt);
-  if(Number.isSafeInteger(att)&&att>0)return `https://github.com/khypnos/publi_khypnos/actions/runs/${id}/attempts/${att}`;
-  return `https://github.com/khypnos/publi_khypnos/actions/runs/${id}`;
- }
- return QUIZ_PUBLISH_WORKFLOW_URL;
-}
-function renderPublishQuizLink(job){
- const info=quizPublishRuns.get(job?.id);
- const runId=info?.run_id??job?.quiz_publication_run_id??null;
- const attempt=info?.attempt??null;
- const href=quizPublishRunUrl(runId,attempt);
- const label=runId?`Suivre Run #${Number(runId)} dans GitHub Actions ↗`:'Suivre dans GitHub Actions ↗';
- return ` <a class="admin-lot1-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
-}
 function identity(j){return new Date(j.created_at).toLocaleString('fr-FR')+' · Génération '+j.id.slice(0,8)+(j.generation_run_id?' · Run #'+j.generation_run_id:'');}
 function upsertJob(j){const at=jobs.findIndex(x=>x.id===j.id);if(at<0)jobs.unshift(j);else jobs[at]=j;}
 
@@ -137,11 +120,11 @@ function renderCurrent(){
  if(generatedItems.length){
   html+='<section class="v2-quiz-publish"><h4>Quiz (images site + questions/corrections Supabase)</h4>';
   html+=generatedItems.map(i=>`<label class="v2-reviewed"><input type="checkbox" data-quiz-key="${esc(i.key)}" checked> ${esc(i.year)} — ${esc(i.track)}</label>`).join('');
-  html+='<button type="button" id="publish-quiz">Publier le quiz</button>'+renderPublishQuizLink(j)+'<p>Action distincte de la publication PDF Notion : synchronise les images vers le dépôt du site et met à jour les questions et corrections du quiz dans Supabase.</p></section>';
+  html+='<button type="button" id="publish-quiz">Publier le quiz</button><div id="quiz-publication-status" class="admin-activity" hidden></div><p>Action distincte de la publication PDF Notion : synchronise les images vers le dépôt du site et met à jour les questions et corrections du quiz dans Supabase.</p></section>';
  }
  if(j.status==='published_cache_pending')html+='<button type="button" id="retry-refresh">Réessayer la mise à jour du catalogue du site</button><p>Les PDF sont déjà publiés dans la base de données Notion. Ce bouton met seulement à jour leur affichage dans la base du site, sans les publier à nouveau.</p>';
  if(j.status==='publication_attention')html+='<p class="v2-warning">Le résultat de la publication est incertain. Vérifie les PDF dans la base de données Notion et demande une vérification technique avant de réessayer. Aucune nouvelle publication ne sera lancée automatiquement.</p>';
- $('job-detail').innerHTML=html;$('publish-reviewed')?.toggleAttribute('disabled',busy||loading);$('publish-quiz')?.toggleAttribute('disabled',!allowed||busy||loading||refreshing);controls();
+ $('job-detail').innerHTML=html;$('publish-reviewed')?.toggleAttribute('disabled',busy||loading);$('publish-quiz')?.toggleAttribute('disabled',!allowed||busy||loading||refreshing);controls();if(generatedItems.length)quizTracker.attach(j);
 }
 async function listJobs(){const d=await api('list');jobs=d.jobs;renderJobs();}
 async function loadJob(id){
@@ -210,19 +193,17 @@ $('job-detail').addEventListener('click',async e=>{
   try{const hashes=Object.fromEntries(items.map(i=>[i.key,i.pdfs.find(p=>p.kind==='enrichi').sha256]));const d=await api('publish',{id:j.id,keys:items.map(i=>i.key),reviewed_hashes:hashes,review_confirmed:true,confirm_replace:replace});current=d.job;publicationSubmit=null;upsertJob(current);await listJobs();renderCurrent();activity('follow',current.status==='submission_unknown'?'Soumission à vérifier : actualise le suivi avant toute nouvelle tentative.':'Publication demandée. Les PDF relus seront utilisés tels quels.',current.status==='submission_unknown'?'warning':'working',current.status!=='submission_unknown');}catch(e){unconfirmedPublications.add(j.id);publicationSubmit={id:j.id,key:j.id,message:explain(e),tone:'warning'};showError(e);}finally{busy=false;renderCurrent();controls();}return;
  }
  if(e.target.closest('#publish-quiz')){
-  const j=current;
+  const j=current;if(quizTracker.locked(j.id))return;
   const keys=[...document.querySelectorAll('#job-detail [data-quiz-key]:checked')].map(el=>el.dataset.quizKey);
   if(!keys.length){activity('follow','Coche au moins une épreuve générée pour publier son quiz.','warning');return;}
   if(!confirm('Publier le quiz pour :\n'+keys.join('\n')+'\n\nCela synchronisera les images vers le dépôt du site et mettra à jour les questions et corrections dans Supabase.'))return;
-  busy=true;renderCurrent();controls();activity('follow','Envoi de la demande de publication quiz…','working',true);
+  busy=true;quizTracker.begin(j,keys);renderCurrent();controls();activity('follow','Envoi de la demande de publication quiz…','working',true);
   try{
    const d=await api('publish-quiz',{id:j.id,keys});
-   const runId=d?.run_id??d?.quiz_publication_run_id??d?.workflow_run_id??null;
-   const attempt=d?.run_attempt??d?.attempt??null;
-   if(runId||d?.quiz_publication_id)quizPublishRuns.set(j.id,{run_id:runId,attempt,quiz_publication_id:d?.quiz_publication_id??null});
-   activity('follow','Publication quiz déclenchée ('+(d.quiz_publication_id??'ok')+'). Vérifie le workflow GitHub Actions dédié.','success');
+   quizTracker.accepted(j,d);
+   activity('follow','Demande de publication quiz reçue. Le résultat est suivi dans la section Quiz.','working');
   }
-  catch(e){showError(e,'follow');}
+  catch(e){quizTracker.uncertain(j);showError(e,'follow');}
   finally{busy=false;renderCurrent();controls();}return;
  }
  if(e.target.closest('#retry-refresh')){busy=true;renderCurrent();controls();activity('follow','Actualisation du cache des annales uniquement… aucun nouvel envoi de PDF.','working',true);try{const d=await api('retry-refresh',{id:current.id});current=d.job;upsertJob(current);await listJobs();activity('follow','Cache des annales actualisé, sans réenvoyer les PDF.','success');}catch(e){showError(e);}finally{busy=false;renderCurrent();controls();}return;}
