@@ -22,7 +22,7 @@ export function createQuizPublicationTracker({call,actionFeedback,getCurrent,can
   else if(s.status==='completed'){text='✅ Synchronisation du quiz terminée avec succès. Vérifie la disponibilité des questions sur le site.';tone='success';}
   else if(s.status==='failed'){text='Échec du traitement GitHub. Une publication partielle est possible : vérifie le journal avant de réessayer.';tone='error';}
   else {text=shaOK(s.sha)?'Suivi non confirmé : vérifie l’avancement avant toute nouvelle publication.':'Envoi non confirmé : vérifie GitHub avant toute nouvelle publication.';tone='warning';}
-  actionFeedback(btn,{key:j.id,message:text,busy,tone,start:busy?s.startedAt:null,estimateSeconds:30});
+  actionFeedback(btn,{key:j.id,message:text,busy,tone,start:busy?s.startedAt:null,estimateSeconds:60});
   const currentPanel=btn.parentElement.querySelector(':scope > .ux-action-feedback');
   if(currentPanel){currentPanel.hidden=false;const estimate=currentPanel.querySelector('.ux-action-meta span:last-child');if(busy&&estimate)estimate.append(' · cette durée peut varier');}
   box.hidden=false;

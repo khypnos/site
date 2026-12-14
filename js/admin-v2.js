@@ -1,4 +1,4 @@
-import {createQuizPublicationTracker} from '/js/admin-quiz-status-v2.js?v=quiz-suivi-2';
+import {createQuizPublicationTracker} from '/js/admin-quiz-status-v2.js?v=quiz-suivi-3';
 import {initDriveScanner} from '/js/admin-drive-v2.js?v=private-2cdea7db7f164af2-annales4';
 import {initCleanup} from '/js/admin-cleanup-v2.js?v=private-2cdea7db7f164af2';
 import {actionFeedback,loadingFeedback,startClock} from '/js/ui-feedback-v2.js?v=private-2cdea7db7f164af2';
