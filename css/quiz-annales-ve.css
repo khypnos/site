@@ -67,10 +67,14 @@
 }
 
 /* ── Grille des domaines ── */
+
 .qve-domains-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 1.15rem;
+    margin-top: 2.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--c-border, #e8eaef);
 }
 .qve-domain-card {
     background: var(--c-surface, #ffffff);
@@ -124,6 +128,7 @@
 /* ── Zone de travail question / correction ── */
 .qve-workspace {
     margin-top: 2.25rem;
+    margin-bottom: 2.25rem;
     padding-top: 1.75rem;
     border-top: 1px solid var(--c-border, #e8eaef);
 }
