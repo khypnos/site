@@ -6,6 +6,22 @@ import {supabase,requireAuth} from '/espace-client/auth.js?v=private-2cdea7db7f1
 import {checkAdminAccess} from '/js/admin-access-v2.js?v=private-2cdea7db7f164af2';
 const API='https://fbxiynomlxrjasbbcipp.supabase.co/functions/v1/';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const errorMessages={
+ SOURCE_MODIFIEE_REGENERER_ET_RELIRE:'Le fichier Word sur Drive a été modifié depuis la génération de cette annale. Par sécurité, la publication a été arrêtée : génère à nouveau l’annale pour avoir une version à jour, relis le nouvel aperçu, puis publie.',
+ PDF_NOTION_CHANGE_DEPUIS_GENERATION:'Le PDF présent dans la base de données Notion a changé depuis la génération. Par sécurité, la publication a été arrêtée : génère à nouveau l’annale avant de publier.',
+ PDF_NOTION_MODIFIE_CONCURREMMENT:'Le PDF présent dans la base de données Notion a été modifié pendant la publication. Vérifie les PDF dans Notion, puis génère à nouveau l’annale avant de publier.',
+ MODIFICATION_CONCURRENTE:'La page Notion de cette annale a été modifiée pendant la publication. Vérifie les PDF dans Notion, puis génère à nouveau l’annale avant de publier.',
+ ARCHIVE_TROP_VOLUMINEUSE:'L’archive de génération dépasse la limite autorisée. Génère moins d’épreuves à la fois ou consulte le run GitHub.',
+ ARTEFACT_INVALIDE_OU_EXPIRE:'L’archive de génération est invalide ou a expiré (conservée 7 jours). Génère à nouveau l’annale avant de publier.',
+ ARCHIVE_MODIFIEE:'L’archive de génération ne correspond plus à son empreinte. Génère à nouveau l’annale avant de publier.',
+ RELECTURE_NON_LIEE_AUX_OCTETS:'Le PDF relu ne correspond plus au PDF à publier. Rouvre le PDF enrichi, relis-le, puis publie à nouveau.',
+ PDF_MODIFIE:'Le PDF de l’archive ne correspond pas à son empreinte. Génère à nouveau l’annale avant de publier.',
+ UPLOAD_INCOMPLET:'L’envoi du PDF vers Notion est incomplet. Vérifie les PDF dans la base de données Notion avant de réessayer.',
+ VERIFICATION_APRES_PUBLICATION_ECHOUEE:'Le PDF a été envoyé, mais sa vérification dans Notion a échoué. Vérifie les PDF dans la base de données Notion avant toute reprise.',
+ REFRESH_V2_ECHOUE_PDF_DEJA_PUBLIES:'Les PDF sont publiés dans Notion, mais le catalogue du site n’a pas pu être mis à jour.',
+ PUBLICATION_A_CONTROLER:'Une vérification est nécessaire avant toute reprise : contrôle les PDF dans la base de données Notion et le journal GitHub de publication.'
+};
+const errorText=c=>errorMessages[c]??c;
 const active=new Set(['dispatching','submission_unknown','generation_queued','generating','publication_queued','publishing']);
 const statuses={cleanup_pending:'Nettoyage à reprendre — publication bloquée',cleaned:'Génération nettoyée',dispatching:'Préparation du lancement',submission_unknown:'Soumission à vérifier — ne pas relancer',generation_queued:'Génération en attente',generating:'Génération en cours',awaiting_review:'Aperçus prêts à relire',generation_cancelled:'Demande abandonnée — aucun PDF publiable',generation_failed:'Échec de génération',publication_queued:'Publication en attente',publishing:'Publication en cours',published:'PDF publiés dans Notion — catalogue du site mis à jour',partially_published:'Certains PDF sont publiés dans Notion — autres épreuves à relire',published_cache_pending:'PDF publiés dans Notion — catalogue du site à mettre à jour',publication_attention:'Publication à contrôler avant toute reprise'};
 let allowed=false,jobs=[],current=null,busy=false,refreshing=false,requestId=null,blobUrl=null,loading=false,loadSequence=0,selectedId=null,generationTrackedId=null;
@@ -104,7 +120,7 @@ function renderCurrent(){
  const canPublish=['awaiting_review','partially_published'].includes(j.status);
  const generatedItems=(j.manifest?.items??[]).filter(i=>i.status==='generated');
  let html=`<div class="admin-open-identity"><strong>Génération ouverte : ${esc(summary(j))}</strong><small>${esc(identity(j))}</small></div><p class="v2-job-status">${esc(statuses[j.status]??j.status)}</p>`;
- if(j.error_code)html+=`<p class="v2-warning">${esc(j.error_code)}</p>`;
+ if(j.error_code)html+=`<p class="v2-warning">${esc(errorText(j.error_code))}</p>`;
  if(j.generation_run_id)html+=`<a href="https://github.com/khypnos/publi_khypnos/actions/runs/${Number(j.generation_run_id)}" target="_blank" rel="noopener">Journal technique de génération ↗</a>`;
  if(j.publication_run_id)html+=` · <a href="https://github.com/khypnos/publi_khypnos/actions/runs/${Number(j.publication_run_id)}" target="_blank" rel="noopener">Journal de publication ↗</a>`;
  if(j.status==='submission_unknown')html+='<p>Le lancement a peut-être été reçu par GitHub. Le suivi tente de retrouver la demande ; ne crée pas une nouvelle demande et ne supprime pas ce suivi pour contourner le blocage.</p>';
@@ -123,7 +139,7 @@ function renderCurrent(){
   html+='<div class="ux-action-row"><button type="button" id="publish-quiz">Publier le quiz</button><div class="ux-action-feedback" hidden></div><a id="quiz-actions-link" href="https://github.com/khypnos/publi_khypnos/actions/workflows/admin-annales-quiz-publish-v2.yml" target="_blank" rel="noopener noreferrer">Voir l’exécution dans GitHub Actions ↗</a></div><div id="quiz-publication-status" hidden></div><p>Action distincte de la publication PDF Notion : synchronise les images vers le dépôt du site et met à jour les questions et corrections du quiz dans Supabase.</p></section>';
  }
  if(j.status==='published_cache_pending')html+='<button type="button" id="retry-refresh">Réessayer la mise à jour du catalogue du site</button><p>Les PDF sont déjà publiés dans la base de données Notion. Ce bouton met seulement à jour leur affichage dans la base du site, sans les publier à nouveau.</p>';
- if(j.status==='publication_attention')html+='<p class="v2-warning">Le résultat de la publication est incertain. Vérifie les PDF dans la base de données Notion et demande une vérification technique avant de réessayer. Aucune nouvelle publication ne sera lancée automatiquement.</p>';
+ if(j.status==='publication_attention'&&!errorMessages[j.error_code])html+='<p class="v2-warning">Le résultat de la publication est incertain. Vérifie les PDF dans la base de données Notion et demande une vérification technique avant de réessayer. Aucune nouvelle publication ne sera lancée automatiquement.</p>';
  $('job-detail').innerHTML=html;$('publish-reviewed')?.toggleAttribute('disabled',busy||loading);$('publish-quiz')?.toggleAttribute('disabled',!allowed||busy||loading||refreshing);controls();if(generatedItems.length)quizTracker.attach(j);
 }
 async function listJobs(){const d=await api('list');jobs=d.jobs;renderJobs();}
