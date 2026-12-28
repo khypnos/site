@@ -1,6 +1,6 @@
 import { supabase, requireAuth } from '/espace-client/auth.js?v=private-bac4b139cf572247'
 import { checkAdminAccess } from '/js/admin-access-v2.js?v=private-bac4b139cf572247'
-import { createIadePdf } from '/js/iade-report-pdf-v2.js?v=20261228a'
+import { createIadePdf } from '/js/iade-report-pdf-v2.js?v=20261228b'
 
 const endpoint = 'https://fbxiynomlxrjasbbcipp.supabase.co/functions/v1/admin-iade-reporting'
 const el = id => document.getElementById(id)
@@ -51,6 +51,15 @@ function loadScript(url, integrity, check) {
 }
 const loadPdf=()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js','sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/',()=>typeof globalThis.jspdf?.jsPDF==='function')
 const loadZip=()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js','sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG',()=>typeof globalThis.JSZip==='function')
+let logoPromise
+function loadLogo() {
+  if (!logoPromise) logoPromise = fetch('/img/KhypnosLogo.png', {cache:'force-cache'}).then(async response => {
+    if (!response.ok) throw new Error('Logo Khypnos indisponible. Vérifie la connexion.')
+    const blob = await response.blob()
+    return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Lecture du logo impossible.'));reader.readAsDataURL(blob)})
+  }).catch(error=>{logoPromise=null;throw error})
+  return logoPromise
+}
 function filename(s,m) {
   const name=(s.name || s.email || 'etudiant').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,45) || 'etudiant'
   return `Khypnos-IADE-${name}-${s.id}-${m}.pdf`
@@ -62,7 +71,7 @@ function download(blob,name) {
 async function makeReport(s,m) {
   const result=await call({action:'report',student_id:s.id,month:m})
   if (!result.report || result.report.student?.id!==s.id || result.report.month!==`${m}-01`) throw new Error('Réponse du rapport incohérente. Aucun fichier téléchargé.')
-  return createIadePdf(result.report, globalThis.jspdf.jsPDF)
+  return createIadePdf(result.report, globalThis.jspdf.jsPDF, await loadLogo())
 }
 async function generateOne() {
   const s=roster.find(x=>x.id===student.value),m=month.value;if(!s||one.disabled)return
