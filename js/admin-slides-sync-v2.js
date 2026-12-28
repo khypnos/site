@@ -1,5 +1,5 @@
 /* Module Synchronisation Diapos de correction QCM : déclenche le workflow GitHub Actions via Edge Function. */
-import { supabase } from '/espace-client/auth.js?v=private-ca2dcf52bea4152e';
+import { supabase } from '/espace-client/auth.js?v=private-bac4b139cf572247';
 
 (function () {
   'use strict';

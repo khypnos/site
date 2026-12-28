@@ -1,4 +1,4 @@
-import {supabase} from '/espace-client/auth.js?v=private-2cdea7db7f164af2';
+import {supabase} from '/espace-client/auth.js?v=private-bac4b139cf572247';
 export async function checkAdminAccess(){
  const {data,error}=await supabase.auth.getSession();
  if(error||!data?.session)throw Object.assign(new Error(),{status:401});

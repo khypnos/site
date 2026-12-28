@@ -1,7 +1,7 @@
-import {loadingFeedback} from '/js/ui-feedback-v2.js?v=private-2cdea7db7f164af2';
-import { recentPublication } from '/js/annales-publication-v2.js?v=private-2cdea7db7f164af2';
-import { supabase, requireAuth } from '/espace-client/auth.js?v=private-2cdea7db7f164af2';
-import { createAnnalesPdfViewer } from '/js/annales-pdf-viewer.js?v=pdf-commun-1';
+import {loadingFeedback} from '/js/ui-feedback-v2.js?v=private-bac4b139cf572247';
+import { recentPublication } from '/js/annales-publication-v2.js?v=private-bac4b139cf572247';
+import { supabase, requireAuth } from '/espace-client/auth.js?v=private-bac4b139cf572247';
+import { createAnnalesPdfViewer } from '/js/annales-pdf-viewer.js?v=private-bac4b139cf572247';
 
 // Fixed V2 routes. Student permissions are enforced by the server.
 const API='https://fbxiynomlxrjasbbcipp.supabase.co/functions/v1/';

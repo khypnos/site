@@ -86,7 +86,7 @@ function initNavbarFunctions() {
             event.preventDefault();
             const defaultHref = qcmLink.href;
 
-            import('/espace-client/auth.js?v=private-2cdea7db7f164af2')
+            import('/espace-client/auth.js?v=private-bac4b139cf572247')
                 .then(({ supabase }) => supabase.auth.getSession())
                 .then(({ data: { session } }) => {
                     if (session) {

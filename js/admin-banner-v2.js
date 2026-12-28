@@ -1,5 +1,5 @@
-import {supabase} from '/espace-client/auth.js?v=private-2cdea7db7f164af2';
-import {checkAdminAccess} from '/js/admin-access-v2.js?v=private-2cdea7db7f164af2';
+import {supabase} from '/espace-client/auth.js?v=private-bac4b139cf572247';
+import {checkAdminAccess} from '/js/admin-access-v2.js?v=private-bac4b139cf572247';
 const mount=document.getElementById('admin-access-v2');
 let version=0;
 function hide(){if(mount){mount.hidden=true;mount.replaceChildren();}}

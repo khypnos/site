@@ -6,6 +6,7 @@
 (function () {
   // --- Configuration centralisée ---------------------------------
   const CONFIG = {
+    enabled: false, // <-- passez à true pour réactiver la campagne
     text: "-50% sur les formations voie interne : Code PROMO \"EVC2026\" !", // texte du bandeau
     cta: "Profiter de l'offre",  // texte du bouton CTA
     url: "https://khypnos-qcm.vercel.app/", // lien du bouton CTA
@@ -15,6 +16,9 @@
     openInNewTab: false,       // true = ouvre le lien dans un nouvel onglet, false = même onglet
     storageKey: "khypnos_banner_promo" // change la clé à chaque nouvelle campagne
   };
+
+  // --- Kill switch --------------------------
+  if (!CONFIG.enabled) return;
 
   // --- Ne ré-affiche pas si déjà fermée --------------------------
   if (CONFIG.dismissible && localStorage.getItem(CONFIG.storageKey) === "dismissed") return;
