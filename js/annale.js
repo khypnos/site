@@ -24,9 +24,12 @@
         return node;
     };
 
-    // Une section démarre un nouveau cas clinique si son titre contient "cas clinique"
-    const isNewClinicalCase = (title) =>
-        typeof title === 'string' && /cas\s+clinique/i.test(title);
+    // Une section démarre un nouveau cas clinique SI ce n'est pas l'année 2026 
+    // et que le titre contient "cas clinique"
+    const isNewClinicalCase = (title) => {
+        if (data.year === 2026) return false; // Exception pour l'annale 2026 (numérotation continue)
+        return typeof title === 'string' && /cas\s+clinique/i.test(title);
+    };
 
     // ── Titre principal ──
     if (data.title) {

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Annales EVC 2026 - Épreuve Pratique - Khypnos</title>
+    <meta name="description" content="Annale 2026 de l'épreuve pratique des EVC d'Anesthésie-Réanimation : 4 cas cliniques et 21 séquences de questions avec ECG.">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" sizes="any">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/css/theme-elegance.css">
+    <link rel="stylesheet" href="/css/annales.css">
+</head>
+<body>
+<script src="/js/banner.js"></script>
+
+<script>
+// NB numérotation continue des questions pour l'annale 2026 exceptionnellement (pas de numérotation par cas clinique), règle dans js/annale.js "const isNewClinicalCase"
+window.ANNALE = {
+    year: 2026,
+    type: "pratique",
+    title: "Épreuve pratique 2026 • EVC Anesthésie-Réanimation",
+    sections: [
+        {
+            title: "Sujet 1 - Cas clinique",
+            body: `<p><strong>Lucas, 4 ans, 16 kg, doit bénéficier d'une amygdalectomie associée à une adénoïdectomie pour hypertrophie adénoamygdalienne obstructive. Ses parents décrivent des ronflements quotidiens, un sommeil agité et des pauses respiratoires nocturnes. Vous disposez d'une polysomnographie récente. Il n'a pas d'autre antécédent connu, ne prend aucun traitement et n'a jamais été opéré. L'examen retrouve une hypertrophie amygdalienne bilatérale importante. L'auscultation cardiopulmonaire est normale. Il n'a ni fièvre ni symptôme respiratoire récent.</strong></p>`,
+            questions: [
+                { text: `a. Comment évaluez-vous la sévérité du syndrome d'apnées obstructives du sommeil à partir de la polysomnographie ?<br>b. Quels facteurs associés majorent le risque respiratoire périopératoire ?<br>c. Comment évaluez-vous le risque hémorragique à l'interrogatoire et à l'examen clinique ?<br>d. Dans quelles circonstances demandez-vous un bilan d'hémostase préopératoire ?<br>e. Quels critères conditionnent la possibilité d'une adénoamygdalectomie en ambulatoire ?` },
+                { text: `a. Quelles précautions matérielles et d'oxygénation prenez-vous avant l'induction ?<br>b. Quel risque ventilatoire anticipez-vous à l'induction, et comment vous y préparez-vous ?<br>c. Quelles modalités d'induction anesthésique sont possibles ?<br>d. Quel dispositif de contrôle des voies aériennes proposez-vous (voie, type et taille de sonde) ?<br>e. Quelle complication liée à l'ouvre-bouche devez-vous prévenir et surveiller pendant l'intervention ?<br>f. Quels critères doivent être réunis avant l'extubation ?` },
+                { text: `a. Quelle prescription de paracétamol proposez-vous (dose par prise et dose maximale quotidienne) ?<br>b. Quelle place donnez-vous aux AINS et quelles contre-indications recherchez-vous ?<br>c. Quel antalgique opioïde peut être utilisé en SSPI en cas de douleur persistante ? Précisez sa posologie.<br>d. Quelle précaution prenez-vous si une titration de morphine intraveineuse est nécessaire ?<br>e. Quel opioïde est contre-indiqué chez cet enfant ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>Dix minutes après l'extubation, Lucas présente des difficultés respiratoires avec un balancement thoraco-abdominal. La SpO2 chute à 86 % en air ambiant. Il reste somnolent. La fréquence cardiaque est de 135/min et la pression artérielle est correcte.</p>`,
+            questions: [
+                { text: `a. Quelles mesures immédiates prenez-vous devant la désaturation et l'obstruction respiratoire ?<br>b. Quelle cause médicamenteuse recherchez-vous devant la somnolence persistante ?<br>c. Quel diagnostic évoquez-vous devant une obstruction complète ou persistante malgré les manœuvres de libération des voies aériennes ? Quelle prise en charge proposez-vous ?<br>d. Quel diagnostic envisagez-vous devant une dyspnée inspiratoire persistante ? Quel traitement proposez-vous ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>Après traitement, l'état respiratoire se normalise. Quatre heures après l'intervention, l'enfant devient pâle et agité. Il déglutit fréquemment, puis vomit du sang rouge. Sa fréquence cardiaque est de 160/min, sa pression artérielle de 88/40 mmHg et son temps de recoloration cutanée de 4 secondes.</p>`,
+            questions: [
+                { text: `a. Quelle organisation urgente et quelles premières évaluations biologiques mettez-vous en place devant cette hémorragie postopératoire ?<br>b. Quel remplissage vasculaire initial proposez-vous (soluté et volume rapporté au poids) ?<br>c. Quelle stratégie d'induction anesthésique retenez-vous pour la reprise chirurgicale ?<br>d. Comment sécurisez-vous l'intubation trachéale ?<br>e. Quelle difficulté de gestion des voies aériennes anticipez-vous avec l'équipe ORL ?` }
+            ]
+        },
+        {
+            title: "Sujet 2 - Cas clinique",
+            body: `<p><strong>Madame B., 31 ans, G2P1, à 39 SA + 2 jours, avec un IMC de 31 kg/m², est hospitalisée en salle de naissance pour un travail spontané. Elle ne présente aucune pathologie chronique ni allergie connue. Une analgésie péridurale a été mise en place trois heures auparavant. Depuis 90 minutes, l'analgésie est incomplète, principalement unilatérale, malgré deux bolus de réinjection.<br>À 23 h 15, alors que la dilatation cervicale est de 6 cm, le rythme cardiaque fœtal chute à 60/min. La bradycardie persiste depuis plus de 7 minutes malgré les mesures correctrices. L'obstétricien décide une césarienne en « code rouge ».</strong></p>`,
+            questions: [
+                { text: `a. Quel délai décision-naissance est attendu ?<br>b. Quelle équipe supplémentaire devez-vous prévenir immédiatement ?<br>c. Quelle mesure médicamenteuse de prévention d'un risque anesthésique potentiellement grave administrez-vous avant l'induction ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>À son arrivée au bloc opératoire, la patiente est consciente. Sa pression artérielle est à 120/80 mmHg, sa fréquence cardiaque à 95/min et sa SpO2 à 99 %. La péridurale reste unilatérale et insuffisamment efficace.</p>`,
+            questions: [
+                { text: `a. Quelle technique anesthésique retenez-vous ?<br>b. Quels sont les arguments principaux motivant ce choix ?<br>c. Quel type d'induction réalisez-vous ? Proposez un protocole d'induction.` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>Vous faites le choix d'une anesthésie générale.</p>`,
+            questions: [
+                { text: `a. Citez un hypnotique intraveineux et un agent volatil utilisables pour l'entretien de l'anesthésie générale.<br>b. Comparez leurs effets sur le tonus utérin.<br>c. Vous retenez un agent volatil : dans quel ordre de grandeur de MAC le délivrez-vous avant l'extraction ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>La césarienne est réalisée sous anesthésie générale avec intubation trachéale confirmée par capnographie. L'enfant est extrait. Dans les minutes qui suivent, la SpO2 maternelle chute à 82 % malgré une ventilation contrôlée. La pression artérielle est à 65/35 mmHg et la fréquence cardiaque à 140/min. Un saignement diffus apparaît aux points de ponction.</p>`,
+            questions: [
+                { text: `a. Quel diagnostic principal évoquez-vous ?<br>b. Quel mécanisme physiopathologique explique ce tableau ? Comment expliquer la défaillance cardiogénique ?<br>c. Quelle est votre priorité respiratoire ?<br>d. Quelle est votre priorité hémodynamique ?<br>e. Quelle complication vitale immédiate devez-vous anticiper ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>Les premières mesures de réanimation permettent une amélioration partielle de l'oxygénation et de l'état circulatoire. Une hémorragie utérine et diffuse persiste. Les pertes sanguines cumulées sont estimées à 2 000 mL et le fibrinogène est à 1,2 g/L. Les produits sanguins sont disponibles en urgence. Malgré l'administration d'oxytocine, l'utérus reste hypotonique.</p>`,
+            questions: [
+                { text: `a. Quel dispositif de transfusion activez-vous ?<br>b. Quels produits sanguins labiles commandez-vous immédiatement et quel ratio initial proposez-vous ?<br>c. Quelle anomalie de l'hémostase corrigez-vous en priorité, et avec quel produit ?<br>d. Quel antifibrinolytique administrez-vous ?<br>e. L'utérus reste hypotonique malgré l'oxytocine : quel traitement utérotonique proposez-vous et à quelle classe médicamenteuse appartient-il ?` }
+            ]
+        },
+        {
+            title: "Sujet 3 - Cas clinique",
+            body: `<p><strong>Vous recevez en consultation d'anesthésie, trois semaines avant l'intervention, M. M., 59 ans, pour une prothèse totale de hanche par voie postérieure en raison d'une coxarthrose invalidante. Une anesthésie générale associée à une anesthésie locorégionale périphérique analgésique est prévue.<br>Antécédents : AVP dans l'enfance (2 concentrés globulaires transfusés) ; HTA équilibrée sous IEC ; fatigue chronique ; douleurs arthrosiques traitées par sulfate de morphine LP (Skenan®) ; tabagisme actif : 20 paquets-années (10 cigarettes/j) ; pas d'autre traitement ni consommation toxique ; pas d'antécédent personnel de MTEV ; pas d'antécédent familial notable.<br>Allergie : « Pénicilline » mentionnée sur le courrier du médecin traitant.<br>Examen clinique : taille 1,70 m ; poids 120 kg (IMC 41,5) ; auscultation cardiopulmonaire normale ; capacité fonctionnelle inférieure à 4 MET avec limitation à l'effort ; pas de trouble de la crase sanguine ; pas de mal des transports ; pas de critère prédictif d'intubation difficile ; tour de cou supérieur à 45 cm.</strong></p>`,
+            questions: [
+                { text: `a. Quelle pathologie respiratoire suspectez-vous ?<br>b. Quelle prise en charge proposez-vous devant l'hémoglobine à 11,5 g/dL ?<br>c. Quelle disposition prenez-vous du fait de la RAI positive anti-Jk ?<br>d. Quelle mesure proposez-vous pour le tabagisme ?<br>e. Quel protocole d'antibioprophylaxie proposez-vous ?` },
+                { text: `a. Quelle conduite périopératoire proposez-vous pour la morphine LP habituelle ?<br>b. Quelle adaptation antalgique envisagez-vous en raison de la tolérance aux opioïdes ?<br>c. Quelle stratégie privilégiez-vous pour l'analgésie postopératoire ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>Trois semaines plus tard, le patient se présente au bloc sans avoir suivi les optimisations proposées. Après discussion collégiale, l'intervention est maintenue. Vous réalisez une anesthésie locorégionale périphérique avant l'induction. Le chirurgien souhaite une mobilisation dès le soir de l'intervention.</p>`,
+            questions: [
+                { text: `a. Quel bloc ciblant l'analgésie de la hanche proposez-vous ?<br>b. Quel complément, anesthésique local ou anesthésie locorégionale, pouvez-vous proposer ?<br>c. Quel type de bloc évitez-vous pour favoriser la marche, et pourquoi ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>En cours d'intervention, un saignement brutal et abondant survient. La PAM reste supérieure à 65 mmHg après remplissage, sans menace vitale immédiate. Aucun concentré de globules rouges n'a été réservé. Une transfusion est envisagée dans les meilleurs délais.</p>`,
+            questions: [
+                { text: `a. En l'absence de menace vitale immédiate, utilisez-vous les concentrés de globules rouges non sélectionnés du dépôt d'urgence vitale ?<br>b. Quel interlocuteur alertez-vous immédiatement ?<br>c. Quelles caractéristiques transfusionnelles exigez-vous ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>Malgré les premières mesures, le saignement se poursuit et menace d'évoluer vers un choc hémorragique.</p>`,
+            questions: [
+                { text: `a. Quelle première mesure organisationnelle et d'accès vasculaire mettez-vous en œuvre ?<br>b. Quel médicament antifibrinolytique proposez-vous, et à quelle dose initiale ?<br>c. Quelle mesure de prévention de la coagulopathie associée au saignement initiez-vous ?<br>d. Quelle technique d'épargne transfusionnelle peut être mise en œuvre ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>En fin d'intervention sous anesthésie générale et anesthésie locorégionale, les pertes sont estimées à 1 200 mL. Un concentré de globules rouges a été transfusé après délivrance compatible. L'HemoCue® est à 8,0 g/dL et l'hémostase chirurgicale est obtenue. Le patient tarde à se réveiller.</p>`,
+            questions: [
+                { text: `a. Citez au moins quatre causes plausibles de retard de réveil.<br>b. Quels contrôles immédiats ciblés réalisez-vous ? Citez au moins trois éléments.` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>Le patient est finalement réveillé et extubé sans difficulté. En SSPI, il présente des vertiges, des nausées, des acouphènes, une confusion (Glasgow 14) et des secousses musculaires, sans crise convulsive. Ses constantes vitales sont initialement normales.</p>`,
+            questions: [
+                { text: `a. Quel diagnostic évoquez-vous devant ce tableau ?<br>b. Quelles mesures immédiates mettez-vous en œuvre ?<br>c. Quel antidote spécifique préparez-vous et administrez-vous si la toxicité est sévère ou évolutive, et à quelle dose initiale ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>L'évolution est favorable. Vous préparez la sortie de SSPI. Le patient n'est pas inclus dans un parcours de réhabilitation améliorée.</p>`,
+            questions: [
+                { text: `a. Quelle thromboprophylaxie pharmacologique prescrivez-vous, et quand l'initiez-vous ?<br>b. Quelle durée de thromboprophylaxie retenez-vous ?` }
+            ]
+        },
+        {
+            title: "Sujet 4 - Cas clinique",
+            body: `<p><strong>Vous prenez en charge au bloc opératoire M. H., 55 ans, pour une cure programmée de hernie hiatale responsable d'un reflux gastro-œsophagien invalidant. Vous lisez sa feuille de consultation d'anesthésie :<br>Antécédents : plusieurs angioplasties avec stent des membres inférieurs pour AOMI, sous anesthésie locale et sédation ; HTA ; tabagisme actif : 20 paquets-années (10 cigarettes/j) ; éthylisme chronique ; pas d'autre traitement ni consommation toxique ; pas d'antécédent de MTEV ; pas d'antécédent familial notable.<br>Allergie : aucune connue.<br>Examen clinique : taille 1,84 m ; poids 112 kg (IMC 33) ; auscultation normale ; capacité fonctionnelle supérieure à 4 MET ; pas de diathèse hémorragique ; pas de critère prédictif d'intubation difficile.<br>Examens complémentaires : aucun examen demandé.<br>Vous réalisez une induction en séquence rapide par propofol et rocuronium après préoxygénation. L'intubation est facile (Cormack 1). Quelques minutes plus tard, le patient présente une tachycardie à 160/min et une EtCO2 à 10 mmHg. L'IADE relance la mesure de pression artérielle au brassard : 64/36 mmHg (PAM 45 mmHg).</strong></p>`,
+            questions: [
+                { text: `Quel diagnostic évoquez-vous ? Quelle est votre prise en charge immédiate, puis à distance ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>L'évolution est favorable. Le patient sort de réanimation sans séquelle. Le bilan allergologique confirme votre hypothèse et ne retrouve pas d'allergie croisée avec les autres curares.<br>Cinq ans plus tard, vous êtes de garde au déchocage chirurgical et vous retrouvez M. H., désormais âgé de 65 ans. Il consulte aux urgences pour des douleurs abdominales évoluant depuis 12 heures. Le scanner abdominopelvien injecté retrouve un pneumopéritoine et un défaut de rehaussement des anses iléales et du cæcum.<br>Les chirurgiens viscéraux sont prévenus. Votre collègue urgentiste vous appelle devant une dégradation brutale : tachycardie à 150/min, pression artérielle à 68/36 mmHg au brassard malgré 2 L de remplissage, marbrures généralisées. Le patient est conscient mais confus. Il dispose d'une seule voie veineuse périphérique 22 G au pli du coude.</p>`,
+            questions: [
+                { text: `Vous l'admettez au déchocage pour un état de choc septique. Quelle est votre prise en charge médicale ? Quelles précautions prenez-vous pour l'induction anesthésique de la laparotomie ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>La laparotomie exploratrice retrouve une ischémie digestive avec perforation de la dernière anse iléale, sans lésion vasculaire proximale, et une péritonite généralisée. Le chirurgien réalise une résection iléocæcale avec iléocolostomie et un lavage péritonéal.<br>M. H. est hospitalisé en réanimation chirurgicale. Il reste intubé et ventilé, sous noradrénaline à 2 mg/h (environ 0,29 µg/kg/min). La fonction rénale est préservée, avec une diurèse satisfaisante.<br>Vingt-quatre heures plus tard, vous êtes appelé pendant votre garde pour une tachycardie à 150/min. Vous demandez un ECG à l'infirmière avant de vous lever. La pression artérielle est conservée, sans signe d'hypoperfusion périphérique.</p>`,
+            questions: [
+                {
+                    image: { src: "img/img2026_1.png", alt: "Électrocardiogramme peropératoire" },
+                    text: `Quel est votre diagnostic ? Quelle prise en charge proposez-vous ?`
+                }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>À J2, l'état de M. H. se dégrade progressivement. La FiO2 augmente jusqu'à 60 %, avec une pression de plateau à 28 cmH2O. Il présente une insuffisance rénale aiguë oligurique malgré un remplissage vasculaire important les jours précédents, et des œdèmes diffus. La noradrénaline a été augmentée jusqu'à 3 mg/h (environ 0,44 µg/kg/min). L'abdomen est très distendu, sans reprise du transit. Le scanner ne retrouve pas de complication en dehors d'un iléus.</p>`,
+            questions: [
+                { text: `Quel diagnostic suspectez-vous ? Quel examen réalisez-vous pour le confirmer ? Quelles mesures thérapeutiques proposez-vous ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>L'évolution est favorable. À J7, M. H. se dégrade à nouveau : méléna et 500 mL de sang ramenés par la sonde nasogastrique. L'HemoCue® réalisé par l'infirmière est à 5,2 g/dL, contre 9 g/dL la veille. L'hémodynamique s'altère, avec des marbrures et une hypotension nécessitant de la noradrénaline jusqu'à 5 mg/h (environ 0,73 µg/kg/min).</p>`,
+            questions: [
+                { text: `Quelle prise en charge proposez-vous dans ce contexte de choc hémorragique ?` }
+            ]
+        },
+        {
+            title: "Évolution clinique",
+            body: `<p>M. H. se remet de ce nouvel état de choc, à l'exception de sa fonction rénale. Devant des œdèmes importants après 10 jours de réanimation, vous débutez une épuration extrarénale continue de type hémodialyse veino-veineuse continue (CVVHD) avec anticoagulation régionale au citrate.<br>Après 12 heures de CVVHD, l'infirmière vous présente le bilan de contrôle suivant. Elle a dû réintroduire la noradrénaline, qui avait été sevrée le matin même.<br>Paramètres : pH = 7,29 ; PaCO2 = 36 mmHg ; PaO2 = 87 mmHg ; HCO3- = 18 mmol/L ; lactatémie = 3,2 mmol/L ; calcémie ionisée = 1,10 mmol/L ; calcémie totale = 2,90 mmol/L.</p>`,
+            questions: [
+                { text: `À partir de ce bilan, quelle hypothèse envisagez-vous ? Quelle prise en charge proposez-vous ?` }
+            ]
+        }
+    ]
+};
+</script>
+
+<div class="container">
+    <main id="annale-root"></main>
+    <div data-annale-cta></div>
+    <nav class="back-link" aria-label="Retour aux annales">
+        <a href="/medecin/annales/annales.html">📚 Retour aux annales</a>
+    </nav>
+</div>
+
+<script src="/js/annale.js" defer></script>
+<script src="/js/khPop.js" data-link="/medecin/annales/achat_corrections"></script>
+<script src="/js/header-manager.js" defer></script>
+<script src="/js/scroll-to-top.min.js"></script>
+<script src="/js/navbar_notoggle.js"></script>
+<script src="/js/script.js"></script>
+<script src="/js/footer-manager.js" defer></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        new FooterManager({ anchor: '.container', position: 'beforeend' }).init();
+    });
+</script>
+</body>
+</html>
