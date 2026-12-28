@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/css/admin-cleanup-v2.css?v=private-bac4b139cf572247">
   <link rel="stylesheet" href="/css/admin-drive-v2.css?v=private-bac4b139cf572247">
   <link rel="stylesheet" href="/css/admin-qcm-sync-v2.css?v=private-bac4b139cf572247">
+  <link rel="stylesheet" href="/css/admin-reporting-iade-v2.css?v=20261228a">
 </head>
 <body>
   <div class="container">
@@ -40,10 +41,34 @@
 
       <div id="admin-tools" hidden>
         <nav class="admin-lot1-nav" aria-label="Sections d'administration">
+          <a href="#admin-reporting-domain">📊 Reporting étudiants</a>
           <a href="#admin-qcm-domain">🔄 Synchronisation QCM</a>
           <a href="#admin-video-domain">🎬 Vidéothèque</a>
           <a href="#admin-annales-domain">📚 Annales</a>
         </nav>
+
+        <!-- REPORTING IADE : données confidentielles, génération dans le navigateur -->
+        <section class="admin-lot1-domain" id="admin-reporting-domain">
+          <header class="admin-lot1-heading">
+            <div><span class="admin-lot1-eyebrow">SUIVI PÉDAGOGIQUE</span><h2>📊 Reporting étudiants</h2></div>
+            <span class="admin-lot1-tag">IADE · abonnements actifs</span>
+          </header>
+          <section class="v2-admin-card" aria-labelledby="iade-report-title">
+            <h3 id="iade-report-title">Rapports mensuels</h3>
+            <p>Génère un PDF individuel ou un ZIP de PDF pour tous les profils infirmiers avec abonnement actif. Les fichiers restent sur cet appareil : aucun envoi aux étudiants.</p>
+            <p class="iade-report-warning">Le suivi démarre avec la version de l’application qui le collecte. Les mois sans événements enregistrés sont indiqués « non disponible » ; les observations peuvent rester partielles. Le compteur vidéo est l’état actuel, pas une photographie du mois choisi.</p>
+            <div class="iade-report-form">
+              <label for="iade-report-student">Étudiant<select id="iade-report-student" disabled><option value="">Chargement des étudiants…</option></select></label>
+              <label for="iade-report-month">Mois du rapport<input id="iade-report-month" type="month" min="2020-01" required disabled></label>
+            </div>
+            <div class="iade-report-actions">
+              <button type="button" id="iade-report-one" class="qcm-btn" disabled>Générer le PDF</button>
+              <button type="button" id="iade-report-all" class="qcm-btn qcm-secondary" disabled>Générer tous les PDF en ZIP</button>
+            </div>
+            <p id="iade-report-status" role="status" aria-live="polite">Vérification de l’accès au reporting…</p>
+            <p class="iade-report-privacy">Documents confidentiels destinés à l’équipe pédagogique. Aucun PDF n’est conservé sur le serveur.</p>
+          </section>
+        </section>
 
         <!-- SECTION SYNCHRONISATION QCM -->
         <section class="admin-lot1-domain" id="admin-qcm-domain">
@@ -280,6 +305,7 @@
   </dialog>
 
   <script type="module" src="/js/admin-v2.js?v=private-bac4b139cf572247"></script>
+  <script type="module" src="/js/admin-reporting-iade-v2.js?v=20261228a"></script>
   <script type="module" src="/js/admin-video-v2.js?v=private-bac4b139cf572247"></script>
   <script type="module" src="/js/admin-slides-sync-v2.js?v=private-bac4b139cf572247"></script>
   <script src="/js/admin-qcm-sync-v2.js?v=private-bac4b139cf572247" defer></script>

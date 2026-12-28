@@ -1,0 +1,8 @@
+.iade-report-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(10rem,1fr);gap:1rem;margin:1.25rem 0}
+.iade-report-form label{display:flex;flex-direction:column;gap:.45rem;font-weight:600}
+.iade-report-form select,.iade-report-form input{width:100%;min-height:2.75rem;padding:.55rem .7rem;border:1px solid #9da9b3;border-radius:6px;background:#fff;color:#203244;font:inherit}
+.iade-report-actions{display:flex;flex-wrap:wrap;gap:.75rem}.iade-report-actions button{min-height:2.75rem}
+.iade-report-warning{padding:.85rem 1rem;border-left:4px solid #b66a23;background:#fff6ed;color:#51300e;line-height:1.5}
+.iade-report-privacy{font-size:.9rem;color:#596674}
+#iade-report-status{margin-top:1rem;min-height:1.5em}
+@media(max-width:600px){.iade-report-form{grid-template-columns:1fr}.iade-report-actions{flex-direction:column}.iade-report-actions button{width:100%}}
