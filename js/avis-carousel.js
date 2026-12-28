@@ -54,6 +54,12 @@ document.addEventListener("DOMContentLoaded", () => {
       rating: 5,
       date: "2026-09-25",
       text: "Note 5/5"
+    },
+    	{
+      author: "Samir N.",
+      rating: 5,
+      date: "2026-11-25",
+      text: "Note 5/5"
     }
     // ➕ Ajoute ici de nouveaux avis quand tu en auras
   ];
