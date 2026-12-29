@@ -296,6 +296,66 @@ body {
   border-radius: var(--r-md);
 }
 
+/* ==== vidéo de présentation dans toggle offer ===== */
+.offer-intro-player {
+  max-width: 960px;
+  margin: 0 auto 28px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--c-border, rgba(0, 0, 0, 0.1));
+  box-shadow: var(--sh-md, 0 8px 30px rgba(0, 0, 0, 0.12));
+}
+
+.offer-intro-player .vg-iframe-wrapper {
+  flex: none;
+  height: 400px;
+}
+
+.vg-poster-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #000;
+  cursor: pointer;
+}
+
+.vg-poster-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: brightness(0.78);
+  transition: filter 0.2s ease;
+}
+
+.vg-poster-btn:hover img {
+  filter: brightness(0.92);
+}
+
+.vg-poster-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgba(26, 47, 79, 0.92);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .offer-intro-player .vg-iframe-wrapper {
+    height: 260px;
+  }
+}
+
+
 /* ============================================================
    12. Toggle offres — accent navy
    ============================================================ */
