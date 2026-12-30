@@ -105,7 +105,7 @@ function renderKhypnosOffers2027() {
               </a> au sein d'une formule ou en stand-alone
             </li>
             <li><span class="emoji">💻</span>Formation en <strong>distanciel</strong></li>
-            <li>Formation complète : Enseignements les <strong>Mercredi soir</strong> et <strong>Samedi après-midi</strong></li>
+            <li>Formation premium : Enseignements <strong>en soirée</strong></li>
             <li><span class="emoji">📆</span>Période : Aout - Octobre 2027</li>
             <li><span class="emoji">💳</span>Paiement en <strong>4 mensualités</strong> disponible</li>
             <li><span class="emoji">🟢</span><strong>Remboursement</strong> des "Formations" <strong>dans les 30 premiers jours</strong> si non adapté à tes besoins</li>
@@ -129,6 +129,9 @@ function renderKhypnosOffers2027() {
                 <li><span style="color: #28a745">✓</span> <strong>Format rédactionnel</strong> (EVCF/EVCP)</li>
                 <li><span style="color: #28a745">✓</span> Correction en session interactive</li>
                 <li><span style="color: #28a745">✓</span> Conseils méthodologiques</li>
+                <li><span style="color: #dc3545">✗</span> Pas d'accès aux annales corrigées</li>
+                <li><span style="color: #dc3545">✗</span> Pas d'accès aux vidéos de formation</li>
+                <li><span style="color: #dc3545">✗</span> Pas d'accès session "nouvelles recommandations"</li>
               </ul>
               <a class="primary-btn" href="https://buy.stripe.com/dRm00kb1P4Ov18c0oi4c80t" target="_blank">S’inscrire</a>
             </article>
@@ -139,12 +142,13 @@ function renderKhypnosOffers2027() {
               <h3>Formation annales<br>Voie Externe</h3>
               <div class="payment-price">900€ TTC</div>
               <ul class="payment-features">
-                <li><span style="color: #28a745">✓</span> Accès à toutes les annales corrigées par Khypnos</li>
+                <li><span style="color: #28a745">✓</span> Accès à toutes les annales officielles des EVC corrigées par Khypnos</li>
                 <li><span style="color: #28a745">✓</span> Accès au nouveau mode 2027 "Entrainement par domaine"</li>
-                <li><span style="color: #28a745">✓</span> Session "nouvelles recommandations" post SFAR : Hot topics</li>
                 <li><span style="color: #28a745">✓</span> Accès immédiat aux <a href="https://khypnos.fr/videotheque_free.html" target="_blank">vidéos de formation Khypnos</a> : 30h de cours couvrant tout le programme</li>
                 <li><span style="color: #28a745">✓</span> Session "nouvelles recommandations" post SFAR : Hot topics</li>
-                <li><span style="color: #dc3545">✗</span> Sessions de correction d'annales en direct</li>
+                <li><span style="color: #28a745">✓</span> Session "nouvelles recommandations" post SFAR : Hot topics</li>
+                <li><span style="color: #dc3545">✗</span> Pas d'accès aux visioconférences de formation</li>
+                <li><span style="color: #dc3545">✗</span> Pas d'accès au concours blanc</li>
                 <li><span style="color: #dab61a">✓</span> Accès aux formateurs Khypnos par mail</li>
               </ul>
               <a class="primary-btn" href="https://buy.stripe.com/fZu00kgm91Cj4ko8UO4c80q" target="_blank">S’inscrire</a>
@@ -153,16 +157,18 @@ function renderKhypnosOffers2027() {
             <!-- Complète VE -->
             <article class="payment-card offer-card offer--full">
               <!-- <div class="payment-badge">⚠️ Complet</div> -->
-              <h3>Formation complète<br>Voie Externe</h3>
+              <h3>Formation premium<br>Voie Externe</h3>
               <div class="payment-price">2800€ TTC</div>
               <ul class="payment-features">
                 <li><strong>Formation la plus complète</strong></li>
                 <li><span style="color: #28a745">✓</span> 9 sessions de 2h de formation en direct (rappels physio, méthodologie, points clés, corrections d'annales)</li>
+                <li><span style="color: #28a745">✓</span> Accès à toutes les annales officielles des EVC corrigées par Khypnos</li>
                 <li><span style="color: #28a745">✓</span> Accès au nouveau mode 2027 "Entrainement par domaine"</li>
                 <li><span style="color: #28a745">✓</span> Accès immédiat aux <a href="https://khypnos.fr/videotheque_free.html" target="_blank">vidéos de formation Khypnos</a> : 30h de cours couvrant tout le programme</li>
                 <li><span style="color: #28a745">✓</span> Session "nouvelles recommandations" post SFAR : Hot topics</li>
-                <li><span style="color: #28a745">✓</span> Un concours blancs inclus</li>
+                <li><span style="color: #28a745">✓</span> Un concours blancs inclus + les annales de concours Blanc Khypnos</li>
                 <li><span style="color: #28a745">✓</span> Groupe Whatsapp avec les formateurs Khypnos</li>
+                <li><span style="color: #28a745">✓</span> Accès aux QCMs Khypnos voie interne - une autre façon de réviser</li>
                 <li><span style="color: #28a745">✓</span> 10 places ouvertes</li>
               </ul>
               <a class="primary-btn" href="https://buy.stripe.com/fZufZi3zncgX4ko7QK4c80s" target="_blank">S’inscrire</a>
@@ -215,6 +221,9 @@ function renderKhypnosOffers2027() {
                 <li><span style="color: #28a745">✓</span> Correction en session interactive</li>
                 <li><span style="color: #28a745">✓</span> Conseils méthodologiques QCMs</li>
                 <li><span style="color: #28a745">✓</span> Créer un compte gratuitement pour accéder aux QCMs gratuits</li>
+                <li><span style="color: #dc3545">✗</span> Pas d'accès aux modes Quiz</li>
+                <li><span style="color: #dc3545">✗</span> Pas d'accès aux vidéos de formation Khypnos</li>
+                <li><span style="color: #dc3545">✗</span> Pas d'accès session "nouvelles recommandations"</li>
               </ul>
               <a class="primary-btn" href="https://khypnos-qcm.vercel.app/" target="_blank">Acheter dans l'application</a>
             </article>
@@ -224,10 +233,12 @@ function renderKhypnosOffers2027() {
               <h3>Formation annales<br>Quiz infinis</h3>
               <div class="payment-price">190€ TTC</div>
               <ul class="payment-features">
-                <li><span style="color: #28a745">✓</span> Quiz fondamentaux, Quiz RFE et révision par domaine</li>
+                <li><span style="color: #28a745">✓</span> Quiz fondamentaux, Quiz RFE SFAR et révision par domaine</li>
                 <li><span style="color: #28a745">✓</span> Corrections détaillées en autonomie</li>
                 <li><span style="color: #28a745">✓</span> Accès pour 31 jours à compter de l'achat</li>
                 <li><span style="color: #dc3545">✗</span> Autonomie : pas de questions à l'équipe pédagogique pour cette formule</li>
+                <li><span style="color: #dc3545">✗</span> Pas d'accès aux vidéos de formation Khypnos</li>
+                <li><span style="color: #dc3545">✗</span> Pas d'accès session "nouvelles recommandations"</li>
               </ul>
               <a class="primary-btn" href="https://khypnos-qcm.vercel.app/" target="_blank">Acheter dans l'application</a>
             </article>
@@ -243,7 +254,7 @@ function renderKhypnosOffers2027() {
                 <li><span style="color: #28a745">✓</span> Accès au mode Quiz aléatoire infini</li>
                 <li><span style="color: #28a745">✓</span> Accès au Quiz Recommandations SFAR</li>
                 <li><span style="color: #28a745">✓</span> 2 Concours blancs inclus</li>
-                <li><span style="color: #28a745">✓</span> Séances de correction en visioconférence</li>
+                <li><span style="color: #28a745">✓</span> 4 Séances de correction en visioconférence</li>
                 <li><span style="color: #28a745">✓</span> Session "nouvelles recommandations" post SFAR : Hot topics</li>
                 <li><span style="color: #28a745">✓</span> Réponse dans les 48 heures à toutes questions à l'équipe pédagogique Khypnos</li>
                 <li><span style="color: #28a745">✓</span> Groupe Whatsapp avec les formateurs Khypnos</li>
