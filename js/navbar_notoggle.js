@@ -16,7 +16,7 @@ function loadNavbar() {
             <nav class="nav-menu">
                 <ul>
                     <li><a href="/index.html">Accueil</a></li>
-                    <li><a href="/login.html">🔒 Espace Privé</a></li>
+                    <li><a href="/login.html">Espace Privé🔒</a></li>
                     <li><a href="/medecin/annales/annales.html">Annales</a></li>
                     <li><a href="https://khypnos-qcm.vercel.app/" id="qcm-link">QCMs</a></li>
                     <li><a href="/medecin/videotheque_free.html">Vidéothèque</a></li>

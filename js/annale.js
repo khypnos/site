@@ -102,7 +102,7 @@
         const cta = make('div', {
             className: 'cta-section',
             html: `
-                <h3>🚀 Rejoignez notre formation complète</h3>
+                <h3>Rejoignez notre formation complète</h3>
                 <p>Cette annale fait partie de notre programme. Découvrez notre préparation intensive avec corrections détaillées pour maximiser vos chances de réussite aux EVC.</p>
                 <a href="/index.html" class="cta-button">Découvrir la formation Khypnos</a>`
         });

@@ -1,6 +1,6 @@
-import { supabase, requireAuth } from '/espace-client/auth.js?v=private-bac4b139cf572247'
-import { checkAdminAccess } from '/js/admin-access-v2.js?v=private-bac4b139cf572247'
-import { createIadePdf } from '/js/iade-report-pdf-v2.js?v=20261228b'
+import { supabase, requireAuth } from '/espace-client/auth.js?v=private-8f7f3e754a79cf36'
+import { checkAdminAccess } from '/js/admin-access-v2.js?v=private-8f7f3e754a79cf36'
+import { createIadePdf } from '/js/iade-report-pdf-v2.js?v=private-8f7f3e754a79cf36'
 
 const endpoint = 'https://fbxiynomlxrjasbbcipp.supabase.co/functions/v1/admin-iade-reporting'
 const el = id => document.getElementById(id)

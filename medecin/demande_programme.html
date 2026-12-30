@@ -2,40 +2,57 @@
 <html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Khypnos - Programme</title>
-    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" sizes="any">
-    <link rel="stylesheet" href="/styles.css">
-	<link rel="stylesheet" href="/css/theme-elegance.css">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta name="theme-color" content="#1a2f4f">
+	<title>Khypnos - Programme</title>
+	<link rel="icon" href="/img/favicon.svg" type="image/svg+xml" sizes="any">
+	<link rel="stylesheet" href="/styles.css">
+	<link rel="stylesheet" href="/css/theme-elegance.css?v=ios1">
+	<link rel="stylesheet" href="/css/theme-editorial.css?v=ed2">
 </head>
 
 <body>
-<script src="/js/banner.js"></script>
-    <div class="container">
+	<script src="/js/banner.js"></script>
 
-        <h2 class="section-title">Demandez le programme</h2>
-      
-        <p style="text-align: justify; margin-bottom: 30px;">Vous &ecirc;tes <strong>médecin anesthésiste-réanimateur</strong> et souhaitez <strong>exercer en France</strong> ? La Procédure d'Autorisation d'Exercice (PAE) débute par les <strong>épreuves de Vérification des Connaissances (EVC)</strong>, une étape essentielle. Avec Khypnos, bénéficiez d&rsquo;une préparation personnalisée, ajustée &agrave; votre spécialité et &agrave; votre profil.<strong><br></strong></p>
-        
-      <iframe style="border:none;width:100%;min-height: 380px" id="recevoir-le-programme-khypnos-wvfzli" src="https://noteforms.com/forms/recevoir-le-programme-khypnos-wvfzli"><span class="fr-mk" style="display: none;">&nbsp;</span><span class="fr-mk" style="display: none;">&nbsp;</span></iframe>
-            <script type="text/javascript" onload="initEmbed('recevoir-le-programme-khypnos-wvfzli')" src="https://noteforms.com/widgets/iframe.min.js"></script>
+	<div class="container ed-container">
+
+		<!-- Demande de programme -->
+		<section aria-labelledby="sec-programme">
+			<span class="ed-kicker">Brochure</span>
+			<h2 class="section-title" id="sec-programme">Demandez le programme</h2>
+
+			<p class="ed-lead">
+				Vous êtes <strong>médecin anesthésiste-réanimateur</strong> et souhaitez <strong>exercer en France</strong> ? La Procédure d'Autorisation d'Exercice (PAE) débute par les <strong>épreuves de Vérification des Connaissances (EVC)</strong>, une étape essentielle. Avec Khypnos, bénéficiez d’une préparation personnalisée, ajustée à votre spécialité et à votre profil.
+			</p>
+
+			<iframe
+				style="border:none;width:100%;min-height:380px;border-radius:var(--r-md,14px);"
+				id="recevoir-le-programme-khypnos-wvfzli"
+				src="https://noteforms.com/forms/recevoir-le-programme-khypnos-wvfzli"></iframe>
+			<script type="text/javascript" onload="initEmbed('recevoir-le-programme-khypnos-wvfzli')" src="https://noteforms.com/widgets/iframe.min.js"></script>
+		</section>
 
 		<!-- Brique liens utiles -->
-			<div id="LiensUtiles" ></div>
+		<section aria-label="Liens utiles">
+			<div id="LiensUtiles"></div>
 			<script src="/js/module_liensutiles.js"></script>
-        
+		</section>
+
 		<nav class="back-link" aria-label="Retour">
-				<a href="/index.html">🏠 Retour à l’accueil</a>
+			<a href="/index.html">
+				<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-3px;margin-right:6px;"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+				Retour à l’accueil
+			</a>
 		</nav>
 
 	</div>
 
-    <script src="/js/header-manager.js" defer></script>    
-    <script src="/js/scroll-to-top.min.js"></script>	
-    <script src="/js/navbar.js"></script>
-	<script src="/js/script.js"></script>
-    <script src="/js/footer-manager.js" defer></script>
+	<script src="/js/header-manager.js" defer></script>
+	<script src="/js/scroll-to-top.min.js" defer></script>
+	<script src="/js/navbar.js" defer></script>
+	<script src="/js/script.js" defer></script>
+	<script src="/js/footer-manager.js" defer></script>
 	<script>
 		document.addEventListener('DOMContentLoaded', () => {
 			new FooterManager({
@@ -44,7 +61,7 @@
 			}).init();
 		});
 	</script>
-	
-	</body>
+
+</body>
 
 </html>

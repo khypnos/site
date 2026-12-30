@@ -246,16 +246,100 @@ body {
   pointer-events: none;
 }
 
-/* CTA section — gradient navy au lieu de violet */
+/* ============================================================
+   CTA & RETOUR — FUSION ÉDITORIALE
+   ============================================================ */
+
 .cta-section,
-.back-link a,
 .cta-block {
-  background: linear-gradient(135deg, var(--c-navy) 0%, var(--c-navy-soft) 100%);
+  background: linear-gradient(135deg, var(--c-navy, #1a2f4f) 0%, var(--c-navy-soft, #2c4a6e) 100%);
+  color: var(--c-surface-alt, #fafaf8);
+  padding: 36px 32px;
+  border-radius: var(--r-lg, 16px);
+  border: 1px solid rgba(200, 155, 110, 0.35);
+  margin: 40px 0 24px;
+  text-align: center;
+  box-shadow: 0 8px 28px rgba(26, 47, 79, 0.16);
 }
+
+.cta-section h3,
+.cta-block h3 {
+  margin: 0 0 12px;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--c-surface-alt, #fafaf8);
+}
+
+.cta-section p,
+.cta-block p {
+  margin: 0 auto 22px;
+  max-width: 600px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(250, 250, 248, 0.9);
+}
+
 .cta-button {
-  color: var(--c-navy);
+  display: inline-block;
+  background: var(--c-surface-alt, #fafaf8);
+  color: var(--c-navy, #1a2f4f);
+  padding: 14px 28px;
+  border: 1px solid rgba(200, 155, 110, 0.55);
+  border-radius: var(--r-sm, 10px);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.cta-button:hover {
+  background: var(--c-accent-warm, #c89b6e);
+  color: var(--c-navy, #1a2f4f);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+}
+
+.back-link {
+  display: flex;
+  justify-content: center;
+  margin: 30px 0;
+}
+
+.back-link a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, var(--c-navy, #1a2f4f) 0%, var(--c-navy-soft, #2c4a6e) 100%);
+  color: var(--c-surface-alt, #fafaf8);
+  padding: 12px 24px;
+  border: 1px solid rgba(200, 155, 110, 0.35);
+  border-radius: var(--r-sm, 10px);
+  text-decoration: none;
   font-weight: 600;
-  border-radius: var(--r-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.back-link a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(26, 47, 79, 0.2);
+}
+
+@media (max-width: 680px) {
+  .cta-section,
+  .cta-block {
+    padding: 28px 20px;
+    margin: 28px 0 20px;
+  }
+
+  .cta-button,
+  .back-link a {
+    width: 100%;
+  }
 }
 
 /* ============================================================

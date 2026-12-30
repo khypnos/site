@@ -1,9 +1,9 @@
-import {createQuizPublicationTracker} from '/js/admin-quiz-status-v2.js?v=private-bac4b139cf572247';
-import {initDriveScanner} from '/js/admin-drive-v2.js?v=private-bac4b139cf572247';
-import {initCleanup} from '/js/admin-cleanup-v2.js?v=private-bac4b139cf572247';
-import {actionFeedback,loadingFeedback,startClock} from '/js/ui-feedback-v2.js?v=private-bac4b139cf572247';
-import {supabase,requireAuth} from '/espace-client/auth.js?v=private-bac4b139cf572247';
-import {checkAdminAccess} from '/js/admin-access-v2.js?v=private-bac4b139cf572247';
+import {createQuizPublicationTracker} from '/js/admin-quiz-status-v2.js?v=private-8f7f3e754a79cf36';
+import {initDriveScanner} from '/js/admin-drive-v2.js?v=private-8f7f3e754a79cf36';
+import {initCleanup} from '/js/admin-cleanup-v2.js?v=private-8f7f3e754a79cf36';
+import {actionFeedback,loadingFeedback,startClock} from '/js/ui-feedback-v2.js?v=private-8f7f3e754a79cf36';
+import {supabase,requireAuth} from '/espace-client/auth.js?v=private-8f7f3e754a79cf36';
+import {checkAdminAccess} from '/js/admin-access-v2.js?v=private-8f7f3e754a79cf36';
 const API='https://fbxiynomlxrjasbbcipp.supabase.co/functions/v1/';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const errorMessages={

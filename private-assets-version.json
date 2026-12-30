@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "private-bac4b139cf572247",
+  "version": "private-8f7f3e754a79cf36",
   "pages": [
     "espace-client/admin-v2.html",
     "espace-client/annales-corrigees.html",
@@ -22,6 +22,7 @@
     "css/admin-layout-v2.css",
     "css/admin-pipeline-v2.css",
     "css/admin-qcm-sync-v2.css",
+    "css/admin-reporting-iade-v2.css",
     "css/admin-video-v2.css",
     "css/annales-corrigees-v2.css",
     "css/annales-corrigees.css",
@@ -42,6 +43,7 @@
     "js/admin-drive-v2.js",
     "js/admin-qcm-sync-v2.js",
     "js/admin-quiz-status-v2.js",
+    "js/admin-reporting-iade-v2.js",
     "js/admin-slides-sync-v2.js",
     "js/admin-v2.js",
     "js/admin-video-v2.js",
@@ -51,15 +53,17 @@
     "js/annales-publication-v2.js",
     "js/footer-manager.js",
     "js/header-manager.js",
+    "js/iade-report-pdf-v2.js",
     "js/navbar.js",
     "js/scroll-to-top.min.js",
     "js/ui-feedback-v2.js",
     "styles.css"
   ],
   "dependencies": {
-    "espace-client/compte-cree.html": [
-      "css/login.css",
+    "espace-client/videotheque.html": [
       "css/theme-elegance.css",
+      "css/videotheque.css",
+      "espace-client/auth.js",
       "js/footer-manager.js",
       "js/header-manager.js",
       "js/navbar.js",
@@ -70,6 +74,53 @@
       "css/page-protegee.css",
       "css/theme-elegance.css",
       "espace-client/auth.js",
+      "js/footer-manager.js",
+      "js/header-manager.js",
+      "js/navbar.js",
+      "js/scroll-to-top.min.js",
+      "styles.css"
+    ],
+    "espace-client/auth.js": [],
+    "styles.css": [],
+    "js/footer-manager.js": [],
+    "reset-password.html": [
+      "css/login.css",
+      "css/theme-elegance.css",
+      "js/footer-manager.js",
+      "js/header-manager.js",
+      "js/navbar.js",
+      "js/scroll-to-top.min.js",
+      "styles.css"
+    ],
+    "espace-client/quiz-annales-ve.html": [
+      "css/annales-corrigees-v2.css",
+      "css/annales-corrigees.css",
+      "css/annales.css",
+      "css/quiz-annales-ve.css",
+      "css/theme-elegance.css",
+      "css/ui-feedback-v2.css",
+      "espace-client/auth.js",
+      "espace-client/qcm-access.js",
+      "js/annales-pdf-viewer.js",
+      "js/footer-manager.js",
+      "js/header-manager.js",
+      "js/navbar.js",
+      "js/scroll-to-top.min.js",
+      "styles.css"
+    ],
+    "js/header-manager.js": [],
+    "css/quiz-annales-ve.css": [],
+    "css/annales.css": [],
+    "css/theme-elegance.css": [],
+    "css/annales-corrigees-v2.css": [],
+    "js/scroll-to-top.min.js": [],
+    "espace-client/annales-corrigees.html": [
+      "css/annales-corrigees-v2.css",
+      "css/annales-corrigees.css",
+      "css/annales.css",
+      "css/theme-elegance.css",
+      "css/ui-feedback-v2.css",
+      "js/annales-corrigees-v2.js",
       "js/footer-manager.js",
       "js/header-manager.js",
       "js/navbar.js",
@@ -90,19 +141,9 @@
       "js/scroll-to-top.min.js",
       "styles.css"
     ],
-    "css/login.css": [],
-    "css/admin-banner-v2.css": [],
-    "espace-client/videotheque.html": [
-      "css/theme-elegance.css",
-      "css/videotheque.css",
-      "espace-client/auth.js",
-      "js/footer-manager.js",
-      "js/header-manager.js",
-      "js/navbar.js",
-      "js/scroll-to-top.min.js",
-      "styles.css"
-    ],
-    "css/theme-elegance.css": [],
+    "css/videotheque.css": [],
+    "css/page-protegee.css": [],
+    "css/qcm-access.css": [],
     "espace-client/creer-compte.html": [
       "css/login.css",
       "css/theme-elegance.css",
@@ -113,43 +154,37 @@
       "js/scroll-to-top.min.js",
       "styles.css"
     ],
-    "styles.css": [],
-    "css/videotheque.css": [],
     "js/navbar.js": [
       "espace-client/auth.js"
     ],
-    "reset-password.html": [
-      "css/login.css",
+    "espace-client/receive-session.html": [
       "css/theme-elegance.css",
-      "js/footer-manager.js",
-      "js/header-manager.js",
-      "js/navbar.js",
-      "js/scroll-to-top.min.js",
+      "espace-client/auth.js",
       "styles.css"
     ],
-    "espace-client/annales-corrigees.html": [
+    "espace-client/qcm-access.js": [],
+    "espace-client/admin-v2.html": [
+      "css/admin-activity-v2.css",
+      "css/admin-cleanup-v2.css",
+      "css/admin-drive-v2.css",
+      "css/admin-layout-v2.css",
+      "css/admin-pipeline-v2.css",
+      "css/admin-qcm-sync-v2.css",
+      "css/admin-reporting-iade-v2.css",
+      "css/admin-video-v2.css",
       "css/annales-corrigees-v2.css",
       "css/annales-corrigees.css",
-      "css/annales.css",
       "css/theme-elegance.css",
       "css/ui-feedback-v2.css",
-      "js/annales-corrigees-v2.js",
+      "js/admin-qcm-sync-v2.js",
+      "js/admin-reporting-iade-v2.js",
+      "js/admin-slides-sync-v2.js",
+      "js/admin-v2.js",
+      "js/admin-video-v2.js",
       "js/footer-manager.js",
       "js/header-manager.js",
       "js/navbar.js",
-      "js/scroll-to-top.min.js",
       "styles.css"
-    ],
-    "js/scroll-to-top.min.js": [],
-    "css/dashboard.css": [],
-    "css/annales-corrigees-v2.css": [],
-    "js/footer-manager.js": [],
-    "css/qcm-access.css": [],
-    "js/annales-corrigees-v2.js": [
-      "espace-client/auth.js",
-      "js/annales-pdf-viewer.js",
-      "js/annales-publication-v2.js",
-      "js/ui-feedback-v2.js"
     ],
     "login.html": [
       "css/login.css",
@@ -161,73 +196,56 @@
       "js/scroll-to-top.min.js",
       "styles.css"
     ],
-    "css/annales-corrigees.css": [],
-    "espace-client/quiz-annales-ve.html": [
-      "css/annales-corrigees-v2.css",
-      "css/annales-corrigees.css",
-      "css/annales.css",
-      "css/quiz-annales-ve.css",
+    "espace-client/compte-cree.html": [
+      "css/login.css",
       "css/theme-elegance.css",
-      "css/ui-feedback-v2.css",
-      "espace-client/auth.js",
-      "espace-client/qcm-access.js",
-      "js/annales-pdf-viewer.js",
       "js/footer-manager.js",
       "js/header-manager.js",
       "js/navbar.js",
       "js/scroll-to-top.min.js",
       "styles.css"
     ],
-    "js/ui-feedback-v2.js": [],
-    "espace-client/admin-v2.html": [
-      "css/admin-activity-v2.css",
-      "css/admin-cleanup-v2.css",
-      "css/admin-drive-v2.css",
-      "css/admin-layout-v2.css",
-      "css/admin-pipeline-v2.css",
-      "css/admin-qcm-sync-v2.css",
-      "css/admin-video-v2.css",
-      "css/annales-corrigees-v2.css",
-      "css/annales-corrigees.css",
-      "css/theme-elegance.css",
-      "css/ui-feedback-v2.css",
-      "js/admin-qcm-sync-v2.js",
-      "js/admin-slides-sync-v2.js",
-      "js/admin-v2.js",
-      "js/admin-video-v2.js",
-      "js/footer-manager.js",
-      "js/header-manager.js",
-      "js/navbar.js",
-      "styles.css"
-    ],
+    "css/login.css": [],
+    "css/admin-reporting-iade-v2.css": [],
     "css/admin-drive-v2.css": [],
-    "css/page-protegee.css": [],
-    "css/annales.css": [],
+    "css/admin-banner-v2.css": [],
+    "js/admin-qcm-sync-v2.js": [],
+    "js/admin-reporting-iade-v2.js": [
+      "espace-client/auth.js",
+      "js/admin-access-v2.js",
+      "js/iade-report-pdf-v2.js"
+    ],
+    "css/admin-cleanup-v2.css": [],
+    "css/admin-video-v2.css": [],
     "js/admin-banner-v2.js": [
       "espace-client/auth.js",
       "js/admin-access-v2.js"
     ],
-    "js/header-manager.js": [],
-    "espace-client/receive-session.html": [
-      "css/theme-elegance.css",
+    "css/admin-activity-v2.css": [],
+    "css/annales-corrigees.css": [],
+    "css/ui-feedback-v2.css": [],
+    "css/dashboard.css": [],
+    "js/admin-video-v2.js": [
       "espace-client/auth.js",
-      "styles.css"
+      "js/ui-feedback-v2.js"
     ],
-    "espace-client/auth.js": [],
-    "espace-client/qcm-access.js": [],
     "js/annales-pdf-viewer.js": [
       "js/ui-feedback-v2.js"
     ],
-    "js/annales-publication-v2.js": [],
-    "css/quiz-annales-ve.css": [],
+    "js/annales-corrigees-v2.js": [
+      "espace-client/auth.js",
+      "js/annales-pdf-viewer.js",
+      "js/annales-publication-v2.js",
+      "js/ui-feedback-v2.js"
+    ],
     "js/admin-slides-sync-v2.js": [
       "espace-client/auth.js"
     ],
-    "css/admin-cleanup-v2.css": [],
-    "css/ui-feedback-v2.css": [],
+    "js/iade-report-pdf-v2.js": [],
     "js/admin-access-v2.js": [
       "espace-client/auth.js"
     ],
+    "css/admin-pipeline-v2.css": [],
     "js/admin-v2.js": [
       "espace-client/auth.js",
       "js/admin-access-v2.js",
@@ -236,23 +254,17 @@
       "js/admin-quiz-status-v2.js",
       "js/ui-feedback-v2.js"
     ],
+    "css/admin-qcm-sync-v2.css": [],
     "css/admin-layout-v2.css": [],
-    "css/admin-video-v2.css": [],
+    "js/admin-quiz-status-v2.js": [],
     "js/admin-cleanup-v2.js": [
       "js/ui-feedback-v2.js"
     ],
-    "css/admin-pipeline-v2.css": [],
-    "css/admin-activity-v2.css": [],
-    "css/admin-qcm-sync-v2.css": [],
-    "js/admin-qcm-sync-v2.js": [],
-    "js/admin-video-v2.js": [
-      "espace-client/auth.js",
-      "js/ui-feedback-v2.js"
-    ],
+    "js/ui-feedback-v2.js": [],
+    "js/annales-publication-v2.js": [],
     "js/admin-drive-v2.js": [
       "js/annales-drive-status.mjs"
     ],
-    "js/admin-quiz-status-v2.js": [],
     "js/annales-drive-status.mjs": []
   }
 }

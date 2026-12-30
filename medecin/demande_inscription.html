@@ -2,47 +2,73 @@
 <html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Khypnos - Inscriptions</title>
-    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" sizes="any">
-    <link rel="stylesheet" href="/styles.css">
-    <link rel="stylesheet" href="/css/theme-elegance.css">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta name="theme-color" content="#1a2f4f">
+	<title>Khypnos - Inscriptions</title>
+	<link rel="icon" href="/img/favicon.svg" type="image/svg+xml" sizes="any">
+	<link rel="stylesheet" href="/styles.css">
+	<link rel="stylesheet" href="/css/theme-elegance.css?v=ios1">
+	<link rel="stylesheet" href="/css/theme-editorial.css?v=ed2">
 </head>
 
 <body>
-<script src="/js/banner.js"></script>
-    
-    <div class="container">
+	<script src="/js/banner.js"></script>
 
-        <!-- Brique Offre + Tarifs -->
-		<div id="khypnos-offers-2027"></div>
-		<script src="/js/khypnos-tarif2027.js"></script>
+	<div class="container ed-container">
 
+		<!-- Brique Offre + Tarifs -->
+		<section aria-label="Offres et tarifs">
+			<div id="khypnos-offers-2027"></div>
+			<script src="/js/khypnos-tarif2027.js"></script>
+		</section>
 
-        <h2 class="section-title">Vous souhaitez vous inscrire ?</h2>
-      
-        <p style="margin-bottom: 30px;">Pour que nous vous contactions, laissez-nous votre mail ou votre numéro de téléphone. Vous pouvez également nous contacter directement :</p>
-        <p>📩 Contact : <a href="mailto:contact@khypnos.fr" class="contact-email"><strong>contact@khypnos.fr</strong></a></p>
-        <iframe style="border:none;width:100%;min-height: 640px" id="nouveau-formulaire-v6wjsq" src="https://noteforms.com/forms/nouveau-formulaire-v6wjsq"></iframe>
-		<script type="text/javascript" onload="initEmbed('nouveau-formulaire-v6wjsq')" src="https://noteforms.com/widgets/iframe.min.js"></script>
+		<!-- Formulaire d'inscription -->
+		<section aria-labelledby="sec-inscription">
+			<span class="ed-kicker">Candidature &amp; contact</span>
+			<h2 class="section-title" id="sec-inscription">Vous souhaitez vous inscrire ?</h2>
+
+			<p class="ed-lead">
+				Pour que nous vous contactions, laissez-nous votre mail ou votre numéro de téléphone. Vous pouvez également nous contacter directement :
+			</p>
+
+			<p class="ed-lead">
+				<span class="ed-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
+				</span>
+				Contact : <a href="mailto:contact@khypnos.fr" class="contact-email"><strong>contact@khypnos.fr</strong></a>
+			</p>
+
+			<div class="nf-embed-desktop">
+				<iframe
+					style="border:none;width:100%;min-height:640px;border-radius:var(--r-md,14px);"
+					id="nouveau-formulaire-v6wjsq"
+					src="https://noteforms.com/forms/nouveau-formulaire-v6wjsq"></iframe>
+				<script type="text/javascript" onload="initEmbed('nouveau-formulaire-v6wjsq')" src="https://noteforms.com/widgets/iframe.min.js"></script>
+			</div>
+
+		</section>
 
 		<!-- Brique liens utiles -->
-			<div id="LiensUtiles" ></div>
+		<section aria-label="Liens utiles">
+			<div id="LiensUtiles"></div>
 			<script src="/js/module_liensutiles.js"></script>
-            
-            
-            <nav class="back-link" aria-label="Retour">
-                    <a href="/index.html">🏠 Retour à l’accueil</a>
-            </nav>
+		</section>
+
+		<nav class="back-link" aria-label="Retour">
+			<a href="/index.html">
+				<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;vertical-align:-3px;margin-right:6px;"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+				Retour à l’accueil
+			</a>
+		</nav>
 
 	</div>
-    
-    <script src="/js/header-manager.js" defer></script>    
-    <script src="/js/scroll-to-top.min.js"></script>	
-    <script src="/js/navbar.js"></script>
-	<script src="/js/script.js"></script>
-    <script src="/js/footer-manager.js" defer></script>
+
+	<script src="/js/header-manager.js" defer></script>
+	<script src="/js/scroll-to-top.min.js" defer></script>
+	<script src="/js/navbar.js" defer></script>
+	<script src="/js/script.js" defer></script>
+	<script src="/js/footer-manager.js" defer></script>
 	<script>
 		document.addEventListener('DOMContentLoaded', () => {
 			new FooterManager({
@@ -51,7 +77,7 @@
 			}).init();
 		});
 	</script>
-	
-	</body>
+
+</body>
 
 </html>

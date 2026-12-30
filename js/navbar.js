@@ -25,7 +25,7 @@ function loadNavbar() {
             <nav class="nav-menu">
                 <ul>
                     <li><a href="/index.html">Accueil</a></li>
-                    <li><a href="/login.html">🔒 Espace Privé</a></li>
+                    <li><a href="/login.html">Espace Privé 🔒</a></li>
                     <li><a href="/medecin/annales/annales.html">Annales</a></li>
                     <li><a href="https://khypnos-qcm.vercel.app/" id="qcm-link">QCMs</a></li>
                     <li><a href="/medecin/videotheque_free.html">Vidéothèque</a></li>
@@ -86,7 +86,7 @@ function initNavbarFunctions() {
             event.preventDefault();
             const defaultHref = qcmLink.href;
 
-            import('/espace-client/auth.js?v=private-bac4b139cf572247')
+            import('/espace-client/auth.js?v=private-8f7f3e754a79cf36')
                 .then(({ supabase }) => supabase.auth.getSession())
                 .then(({ data: { session } }) => {
                     if (session) {

@@ -1,4 +1,4 @@
-import {driveStatus} from '/js/annales-drive-status.mjs?v=private-bac4b139cf572247';
+import {driveStatus} from '/js/annales-drive-status.mjs?v=private-8f7f3e754a79cf36';
 const $=id=>document.getElementById(id);
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 export function initDriveScanner({call,actionFeedback,onSelectionChange,onAuthError}){

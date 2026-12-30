@@ -100,7 +100,7 @@
   transition: stroke 0.25s;
 }
 .faq-item.open .faq-chevron {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* brand moment */
+  background: linear-gradient(135deg, var(--c-navy) 0%, var(--c-navy-soft) 100%);
   transform: rotate(180deg);
 }
 .faq-item.open .faq-chevron svg {
