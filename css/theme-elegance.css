@@ -57,7 +57,7 @@ body {
 /* Le header conserve un seul dégradé continu ; pas de bande fixe blanche.
    Le contenu et la navigation restent à l’intérieur des zones sûres. */
 .headerbis {
-  padding-top: calc(100px + env(safe-area-inset-top, 0px));
+  padding-top: calc(70px + env(safe-area-inset-top, 0px));
   padding-left: max(10px, env(safe-area-inset-left, 0px));
   padding-right: max(10px, env(safe-area-inset-right, 0px));
 }
@@ -518,4 +518,368 @@ details.section-detail summary {
    ============================================================ */
 .khypnos-footer {
   background: var(--c-navy) !important;
+}
+
+/* ============================================================
+   19. Refonte de la navbar — palette navy + or doux
+   ============================================================ */
+
+:root {
+  --kh-nav-top: var(--overlay-top, 0px);
+  --kh-nav-detached-top: 0.625rem; /* 10px */
+  --kh-nav-radius: 999px;
+  --kh-nav-max-w: 70rem;       /* 1120px */
+  --kh-nav-link-fs: clamp(0.78rem, 0.72rem + 0.2vw, 0.88rem);
+  --kh-nav-switch-fs: clamp(0.72rem, 0.68rem + 0.15vw, 0.8rem);
+  --kh-nav-switch-w: 2.875rem;   /* 46px */
+  --kh-nav-switch-h: 1.5rem;     /* 24px */
+  --kh-nav-thumb: 1.125rem;      /* 18px */
+}
+
+.kh-nav {
+  position: fixed;
+  top: var(--kh-nav-top);
+  left: 0;
+  right: 0;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0;
+  pointer-events: none;
+  transition: padding-top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kh-nav__bar {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  padding: 0.65rem 1.5rem;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: #fafaf8;
+  transition:
+    width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s ease,
+    box-shadow 0.24s ease;
+}
+
+/* Pas de gradient dupliqué : on laisse voir le header au repos */
+.kh-nav__bar::before {
+  content: none;
+}
+
+/* Cross-fade : pilule gris translucide uniquement détachée */
+.kh-nav__bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(235, 238, 243, 0.84);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(26, 47, 79, 0.14);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.kh-nav__bar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.kh-nav.is-detached {
+  padding-top: var(--kh-nav-detached-top);
+}
+
+.kh-nav.is-detached .kh-nav__bar {
+  width: min(94%, var(--kh-nav-max-w));
+  padding: 0.5rem 1rem;
+  border-radius: var(--kh-nav-radius);
+  color: #1a2f4f;
+  box-shadow: 0 0.625rem 1.75rem rgba(15, 23, 42, 0.14);
+}
+
+.kh-nav.is-detached .kh-nav__bar::after {
+  opacity: 1;
+}
+
+/* Pages sans hero sombre : pilule active dès le départ */
+body[data-nav-surface="light"] .kh-nav__bar,
+html[data-nav-surface="light"] .kh-nav__bar {
+  width: min(94%, var(--kh-nav-max-w));
+  margin-top: var(--kh-nav-detached-top);
+  padding: 0.5rem 1rem;
+  border-radius: var(--kh-nav-radius);
+  color: #1a2f4f;
+  box-shadow: 0 0.625rem 1.75rem rgba(15, 23, 42, 0.12);
+}
+
+body[data-nav-surface="light"] .kh-nav__bar::after,
+html[data-nav-surface="light"] .kh-nav__bar::after {
+  opacity: 1;
+}
+
+body[data-nav-surface="light"] .kh-nav__brand img,
+html[data-nav-surface="light"] .kh-nav__brand img {
+  filter: none;
+}
+
+/* 1. Logo : inversé en blanc uniquement sur le header */
+.kh-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.kh-nav__brand img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 2.375rem; /* 38px */
+  transition: filter 0.22s ease;
+}
+
+.kh-nav:not(.is-detached) .kh-nav__brand img {
+  filter: brightness(0) invert(1);
+}
+
+/* Lisibilité sur fond dégradé au repos */
+.kh-nav:not(.is-detached) .kh-nav__links a,
+.kh-nav:not(.is-detached) .kh-switch__label {
+  text-shadow: 0 1px 8px rgba(15, 23, 42, 0.35);
+}
+
+/* 2. Liens de navigation */
+.kh-nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.55rem, 1vw, 1.05rem);
+  min-width: 0;
+}
+
+.kh-nav__links a {
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--kh-nav-link-fs);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.kh-nav__links a:hover {
+  color: #c89b6e;
+}
+
+/* 3. Switch Médecin / IADE + Burger */
+.kh-nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.kh-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kh-switch__label {
+  font-size: var(--kh-nav-switch-fs);
+  font-weight: 500;
+  color: inherit;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.kh-switch__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kh-switch__track {
+  position: relative;
+  width: var(--kh-nav-switch-w);
+  height: var(--kh-nav-switch-h);
+  border-radius: var(--kh-nav-radius);
+  background: rgba(250, 250, 248, 0.24);
+  border: 1px solid rgba(250, 250, 248, 0.48);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.kh-nav.is-detached .kh-switch__track {
+  background: rgba(26, 47, 79, 0.16);
+  border-color: rgba(26, 47, 79, 0.3);
+}
+
+.kh-switch__thumb {
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: var(--kh-nav-thumb);
+  height: var(--kh-nav-thumb);
+  border-radius: 50%;
+  background: #fafaf8;
+  box-shadow: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.22);
+  transition: transform 0.22s ease, background-color 0.22s ease;
+}
+
+.kh-nav.is-detached .kh-switch__thumb {
+  background: #1a2f4f;
+}
+
+.kh-switch__input:checked + .kh-switch__track .kh-switch__thumb {
+  transform: translateX(calc(var(--kh-nav-switch-w) - var(--kh-nav-thumb) - 0.375rem));
+}
+
+/* Burger */
+.kh-nav__burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 2.375rem;
+  height: 2.375rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kh-nav__burger span {
+  display: block;
+  width: 1.375rem;
+  height: 0.125rem;
+  margin: 0 auto;
+  background: currentColor;
+  border-radius: 0.125rem;
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+
+.kh-nav__burger.is-open span:nth-child(1) {
+  transform: translateY(0.375rem) rotate(45deg);
+}
+
+.kh-nav__burger.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.kh-nav__burger.is-open span:nth-child(3) {
+  transform: translateY(-0.375rem) rotate(-45deg);
+}
+
+/* Tiroir mobile : toujours sous la barre, hors du clip */
+.kh-nav__drawer {
+  position: fixed;
+  top: var(--kh-nav-drawer-top, 4.25rem);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  width: min(94%, 26.25rem);
+  padding: 0.65rem;
+  border-radius: 1.125rem;
+  background: rgba(250, 250, 248, 0.98);
+  border: 1px solid rgba(26, 47, 79, 0.15);
+  box-shadow: 0 1rem 2.25rem rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  z-index: 9998;
+}
+
+.kh-nav__drawer[hidden] {
+  display: none;
+}
+
+.kh-nav__drawer a {
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.625rem;
+  color: #1a2f4f;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.kh-nav__drawer a:hover {
+  background: rgba(26, 47, 79, 0.06);
+}
+
+.kh-nav__lock {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+/* Passage en hamburger dès que logo + switch + liens ne tiennent plus */
+@media (max-width: 960px) {
+  .kh-nav {
+    --kh-nav-switch-w: 2.625rem;
+    --kh-nav-switch-h: 1.375rem;
+    --kh-nav-thumb: 1rem;
+  }
+
+  .kh-nav__links {
+    display: none;
+  }
+
+  .kh-nav__burger {
+    display: inline-flex;
+  }
+
+  .kh-nav__bar {
+    padding: 0.55rem 0.9rem;
+  }
+
+  .kh-nav.is-detached .kh-nav__bar {
+    width: calc(100% - 1rem);
+    padding: 0.45rem 0.75rem;
+    border-radius: 1.75rem;
+  }
+
+  .kh-nav__brand img {
+    height: 2rem;
+  }
+
+  .kh-switch__input:checked + .kh-switch__track .kh-switch__thumb {
+    transform: translateX(1.25rem);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .kh-nav__bar::after {
+    background: rgba(242, 243, 246, 0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-nav,
+  .kh-nav__bar,
+  .kh-nav__bar::after,
+  .kh-nav__brand img,
+  .kh-switch__track,
+  .kh-switch__thumb,
+  .kh-nav__burger span {
+    transition: none;
+  }
 }

@@ -419,9 +419,13 @@ function initFloatingOffersToggle() {
     const anchorRect = anchor.getBoundingClientRect();
     const sectionRect = section.getBoundingClientRect();
 
-    const navbar = document.querySelector('.overlay-nav');
-    const navbarBottom = navbar ? navbar.getBoundingClientRect().bottom : 0;
-    const floatingTop = navbarBottom + 8;
+    const navbar =
+      document.querySelector('.kh-nav__bar') ||
+      document.querySelector('.kh-nav') ||
+      document.querySelector('.overlay-nav');
+    const navbarRect = navbar ? navbar.getBoundingClientRect() : null;
+    const navbarBottom = navbarRect && navbarRect.height > 0 ? navbarRect.bottom : 0;
+    const floatingTop = Math.max(navbarBottom + 8, 8);
 
     document.documentElement.style.setProperty('--offers-toggle-top', `${floatingTop}px`);
 

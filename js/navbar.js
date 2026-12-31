@@ -1,161 +1,278 @@
-function loadNavbar() {
-    const navbarHTML = `
-    <div class="overlay-nav" aria-label="Navigation fixe en surimpression">
-        <div class="bar">
-            <div class="brand"><img src="/img/KhypnosLogo.png" alt="Khypnos" height="42"></div>
-            <!-- Checkbox pour menu mobile -->
-            <label for="menu-toggle" class="hamburger">
-            <span></span><span></span><span></span>
-            </label>
+(() => {
+  const INDEX_URLS = {
+    doctor: '/index.html',
+    iade: '/iade/index_iade.html',
+  };
 
-            <div class="toggle-container">
-                        <span class="external-text left">Médecin</span>
-                        <input type="checkbox" id="page-toggle" class="toggle-checkbox">
-                        <label for="page-toggle" class="toggle-label">
-                            <span class="toggle-slider"></span>
-                        </label>
-                        <span class="external-text right">IADE</span>
-                </div>
+  const QCM_AUTH_MODULE = '/espace-client/auth.js?v=private-8f7f3e754a79cf36';
+  const QCM_RECEIVE_URL = 'https://khypnos-qcm.vercel.app/receive-session#';
+  const DETACH_THRESHOLD = 24;
 
-            <div class="hamburger-menu">
-                    <div class="bar1"></div>
-                    <div class="bar2"></div>
-                    <div class="bar3"></div>
-            </div>
-            <nav class="nav-menu">
-                <ul>
-                    <li><a href="/index.html">Accueil</a></li>
-                    <li><a href="/login.html">Espace Privé 🔒</a></li>
-                    <li><a href="/medecin/annales/annales.html">Annales</a></li>
-                    <li><a href="https://khypnos-qcm.vercel.app/" id="qcm-link">QCMs</a></li>
-                    <li><a href="/medecin/videotheque_free.html">Vidéothèque</a></li>
-                    <li><a href="/medecin/demande_inscription.html">Inscription</a></li>
-                    <!-- <li><a href="/medecin/demande_concours.html">Concours Blanc</a></li> -->
-                    <li><a href="/medecin/demande_programme.html">Programme</a></li>
-                </ul>
-            </nav>
-        </div>
-    </div>
-    `;
-    const body = document.querySelector('.body');
-  if (body) {
-    body.insertAdjacentHTML('afterbegin', navbarHTML);
-    initNavbarFunctions();
-  } else {
-    // Fallback si .container absent
-    document.body.insertAdjacentHTML('afterbegin', navbarHTML);
-    initNavbarFunctions();
+  const LOCK_SVG = `
+    <svg class="kh-nav__lock" viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+      <path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="3" y="7" width="10" height="7" rx="1.75" stroke="currentColor" stroke-width="1.6"/>
+    </svg>
+  `;
+
+  const LINKS_BY_PROFILE = {
+    doctor: [
+      { label: 'Accueil', href: '/index.html' },
+      { label: 'Espace Privé', href: '/login.html', lock: true },
+      { label: 'Annales', href: '/medecin/annales/annales.html' },
+      { label: 'QCMs', href: 'https://khypnos-qcm.vercel.app/', qcm: true },
+      { label: 'Vidéothèque', href: '/medecin/videotheque_free.html' },
+      { label: 'Inscription', href: '/medecin/demande_inscription.html' },
+      { label: 'Programme', href: '/medecin/demande_programme.html' },
+    ],
+    iade: [
+      { label: 'Accueil', href: '/iade/index_iade.html' },
+      { label: 'Espace Privé', href: '/login.html', lock: true },
+      { label: 'Programme', href: '/iade/programme_iade.html' },
+      { label: 'Inscription', href: '/iade/index_iade.html#inscription_iade' },
+      { label: 'Vidéothèque', href: '/iade/videotheque_iade_free.html' },
+      { label: 'QCMs', href: 'https://khypnos-qcm.vercel.app/', qcm: true },
+    ],
+    noToggle: [
+      { label: 'Accueil', href: '__HOME__' },
+      { label: 'Espace Privé', href: '/login.html', lock: true },
+      { label: 'QCMs', href: 'https://khypnos-qcm.vercel.app/', qcm: true },
+    ],
+  };
+
+  function getPreferredHomeHref() {
+    try {
+      const pref = localStorage.getItem('preferredVersion');
+      if (pref === 'version2' || pref === 'iade') return INDEX_URLS.iade;
+    } catch (_) {
+      // localStorage inaccessible (navigation privée stricte)
+    }
+    return INDEX_URLS.doctor;
   }
-}
 
-// Charger la navbar quand le DOM est prêt
-document.addEventListener('DOMContentLoaded', loadNavbar);
+  function resolveNavbarConfig() {
+    const path = window.location.pathname.replace(/\\/g, '/').toLowerCase();
+    const override = (document.body?.dataset.navbar || '').toLowerCase();
+    const homeHref = getPreferredHomeHref();
 
-function initNavbarFunctions() {
-    const hamburger = document.querySelector('.hamburger-menu');
-    const navMenu = document.querySelector('.nav-menu');
-    const toggleBtn = document.getElementById('page-toggle');
-
-    // Fonctionnalité hamburger
-    hamburger.addEventListener('click', function() {
-        hamburger.classList.toggle('change');
-        navMenu.classList.toggle('active');
-    });
-
-    // Fonctionnalité toggle
-    toggleBtn.addEventListener('change', function() {
-        // Votre logique de toggle ici
-        console.log('Toggle changé:', this.checked);
-    });
-
-    // Fermer le menu en cliquant ailleurs
-    document.addEventListener('click', function(event) {
-        if (!navMenu.contains(event.target) && !hamburger.contains(event.target)) {
-            hamburger.classList.remove('change');
-            navMenu.classList.remove('active');
-        }
-    });
-
-    // 🔄 Lien QCMs : on intercepte le clic (plutôt que de précalculer le href
-    // au chargement) car mettre à jour le href de façon asynchrone créait une
-    // course : si l'utilisateur cliquait avant la fin du import()/getSession(),
-    // le lien gardait son href par défaut (sans tokens) → login de l'appli QCM.
-    const qcmLink = document.getElementById('qcm-link');
-    if (qcmLink) {
-        qcmLink.addEventListener('click', function(event) {
-            event.preventDefault();
-            const defaultHref = qcmLink.href;
-
-            import('/espace-client/auth.js?v=private-8f7f3e754a79cf36')
-                .then(({ supabase }) => supabase.auth.getSession())
-                .then(({ data: { session } }) => {
-                    if (session) {
-                        const params = new URLSearchParams({
-                            access_token: session.access_token,
-                            refresh_token: session.refresh_token,
-                        });
-                        window.location.href = 'https://khypnos-qcm.vercel.app/receive-session#' + params.toString();
-                    } else {
-                        window.location.href = defaultHref;
-                    }
-                })
-                .catch(() => {
-                    // auth.js indisponible sur cette page → lien par défaut conservé
-                    window.location.href = defaultHref;
-                });
-        });
+    if (override === 'no-toggle' || override === 'notoggle') {
+      return { profile: 'noToggle', showToggle: false, toggleChecked: false, brandHref: homeHref };
     }
-}
-
-// Configuration simplifiée - URLs des pages d'index uniquement
-const indexUrls = {
-    version1: '/index.html',
-    version2: '/iade/index_iade.html'
-};
-
-// Fonction pour gérer le changement de version (version simplifiée)
-function handleVersionToggleSimple() {
-    const toggle = document.getElementById('page-toggle');
-
-    // Détecter la version actuelle au chargement de la page
-    const currentPath = window.location.pathname;
-    const isCurrentlyV2 = currentPath.includes('/iade/');
-    toggle.checked = isCurrentlyV2;
-
-    // Gérer le changement de version
-    toggle.addEventListener('change', function() {
-        const isVersion2 = this.checked;
-        const targetUrl = isVersion2 ? indexUrls.version2 : indexUrls.version1;
-
-        // Sauvegarder la préférence
-        localStorage.setItem('preferredVersion', isVersion2 ? 'version2' : 'version1');
-
-        // Animation de transition (optionnelle)
-        document.body.style.opacity = '0.8';
-        document.body.style.transform = 'scale(0.98)';
-
-        // Redirection après une courte animation
-        setTimeout(() => {
-            window.location.href = targetUrl;
-        }, 200);
-    });
-}
-
-// Initialisation au chargement de la page
-document.addEventListener('DOMContentLoaded', handleVersionToggleSimple);
-
-// Fonction pour appliquer la version préférée (optionnelle)
-function applyPreferredVersion() {
-    const preferred = localStorage.getItem('preferredVersion');
-    const currentPath = window.location.pathname;
-
-    if (preferred === 'version2' && !currentPath.includes('/iade/')) {
-        window.location.href = indexUrls.version2;
-    } else {
-        window.location.href = indexUrls.version1;
+    if (override === 'iade') {
+      return { profile: 'iade', showToggle: true, toggleChecked: true, brandHref: INDEX_URLS.iade };
     }
-}
+    if (override === 'doctor' || override === 'medecin') {
+      return { profile: 'doctor', showToggle: true, toggleChecked: false, brandHref: INDEX_URLS.doctor };
+    }
 
-// Appliquer la version préférée au chargement (optionnel)
-// Décommentez cette ligne si vous voulez forcer la redirection
-// document.addEventListener('DOMContentLoaded', applyPreferredVersion);
+    if (path.includes('/espace-client/')) {
+      return { profile: 'noToggle', showToggle: false, toggleChecked: false, brandHref: homeHref };
+    }
+    if (
+      path.endsWith('/cgv.html') ||
+      path.endsWith('/mentions_legales.html') ||
+      path.endsWith('/mentions-legales.html')
+    ) {
+      return { profile: 'noToggle', showToggle: false, toggleChecked: false, brandHref: homeHref };
+    }
+    if (path.includes('/iade/')) {
+      return { profile: 'iade', showToggle: true, toggleChecked: true, brandHref: INDEX_URLS.iade };
+    }
+    if (path.includes('/medecin/annales/')) {
+      return { profile: 'doctor', showToggle: false, toggleChecked: false, brandHref: INDEX_URLS.doctor };
+    }
+
+    return { profile: 'doctor', showToggle: true, toggleChecked: false, brandHref: INDEX_URLS.doctor };
+  }
+
+  function renderLinks(links, homeHref) {
+    return links
+      .map((item) => {
+        const href = item.href === '__HOME__' ? homeHref : item.href;
+        const qcmAttr = item.qcm ? ' data-qcm-link' : '';
+        const lockHtml = item.lock ? ` ${LOCK_SVG}` : '';
+        return `<a href="${href}"${qcmAttr}>${item.label}${lockHtml}</a>`;
+      })
+      .join('');
+  }
+
+  function buildNavbarMarkup(cfg) {
+    const homeHref = getPreferredHomeHref();
+    const linksHtml = renderLinks(LINKS_BY_PROFILE[cfg.profile], homeHref);
+
+    const switchHtml = cfg.showToggle
+      ? `
+        <div class="kh-switch" role="group" aria-label="Choix du parcours">
+          <span class="kh-switch__label">Médecin</span>
+          <input
+            type="checkbox"
+            id="kh-role-toggle"
+            class="kh-switch__input"
+            ${cfg.toggleChecked ? 'checked' : ''}
+          >
+          <label for="kh-role-toggle" class="kh-switch__track">
+            <span class="kh-switch__thumb"></span>
+          </label>
+          <span class="kh-switch__label">IADE</span>
+        </div>
+      `
+      : '';
+
+    return `
+      <div class="kh-nav" data-kh-nav data-kh-profile="${cfg.profile}">
+        <div class="kh-nav__bar">
+          <a class="kh-nav__brand" href="${cfg.brandHref}" aria-label="Accueil Khypnos">
+            <img src="/img/KhypnosLogo.png" alt="Khypnos">
+          </a>
+
+          <nav class="kh-nav__links" aria-label="Navigation principale">
+            ${linksHtml}
+          </nav>
+
+          <div class="kh-nav__actions">
+            ${switchHtml}
+            <button
+              type="button"
+              class="kh-nav__burger"
+              aria-label="Ouvrir le menu"
+              aria-expanded="false"
+              aria-controls="kh-nav-drawer"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="kh-nav__drawer" id="kh-nav-drawer" aria-label="Navigation mobile" hidden>
+          ${linksHtml}
+        </nav>
+      </div>
+    `;
+  }
+
+  function bindRoleToggle(root) {
+    const toggle = root.querySelector('#kh-role-toggle');
+    if (!toggle) return;
+
+    toggle.addEventListener('change', () => {
+      const isIade = toggle.checked;
+      const target = isIade ? INDEX_URLS.iade : INDEX_URLS.doctor;
+      try {
+        localStorage.setItem('preferredVersion', isIade ? 'version2' : 'version1');
+      } catch (_) {}
+      document.body.style.opacity = '0.88';
+      window.setTimeout(() => {
+        window.location.href = target;
+      }, 140);
+    });
+  }
+
+  function bindQcmLinks(root) {
+    root.querySelectorAll('[data-qcm-link]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const fallbackHref = link.href;
+
+        import(QCM_AUTH_MODULE)
+          .then(({ supabase }) => supabase.auth.getSession())
+          .then(({ data: { session } }) => {
+            if (!session) {
+              window.location.href = fallbackHref;
+              return;
+            }
+            const params = new URLSearchParams({
+              access_token: session.access_token,
+              refresh_token: session.refresh_token,
+            });
+            window.location.href = QCM_RECEIVE_URL + params.toString();
+          })
+          .catch(() => {
+            window.location.href = fallbackHref;
+          });
+      });
+    });
+  }
+
+  function bindDrawerAndScroll(root) {
+    const bar = root.querySelector('.kh-nav__bar');
+    const burger = root.querySelector('.kh-nav__burger');
+    const drawer = root.querySelector('.kh-nav__drawer');
+    if (!bar || !burger || !drawer) return;
+
+    let isOpen = false;
+    let rafId = 0;
+
+    const positionDrawer = () => {
+      const rect = bar.getBoundingClientRect();
+      root.style.setProperty('--kh-nav-drawer-top', `${Math.round(rect.bottom + 8)}px`);
+    };
+
+    const setDrawerOpen = (open) => {
+      isOpen = open;
+      burger.classList.toggle('is-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      drawer.hidden = !open;
+      root.classList.toggle('is-open', open);
+      syncScrollState();
+      if (open) window.requestAnimationFrame(positionDrawer);
+    };
+
+    const syncScrollState = () => {
+      rafId = 0;
+      const header = document.querySelector('header, .header, .headerbis, .site-header');
+      const headerRect = header ? header.getBoundingClientRect() : null;
+      const detached =
+        isOpen ||
+        window.scrollY > DETACH_THRESHOLD ||
+        (headerRect && headerRect.height > 0 && headerRect.top < -DETACH_THRESHOLD);
+
+      root.classList.toggle('is-detached', detached);
+      if (isOpen) positionDrawer();
+    };
+
+    const onScrollOrResize = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(syncScrollState);
+    };
+
+    burger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setDrawerOpen(!isOpen);
+    });
+
+    drawer.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setDrawerOpen(false);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (isOpen && !root.contains(event.target)) setDrawerOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen) setDrawerOpen(false);
+    });
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    syncScrollState();
+  }
+
+  function mountNavbar() {
+    if (document.querySelector('[data-kh-nav]')) return;
+    const cfg = resolveNavbarConfig();
+    document.body.insertAdjacentHTML('afterbegin', buildNavbarMarkup(cfg));
+    const root = document.querySelector('[data-kh-nav]');
+    if (!root) return;
+
+    bindRoleToggle(root);
+    bindQcmLinks(root);
+    bindDrawerAndScroll(root);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountNavbar, { once: true });
+  } else {
+    mountNavbar();
+  }
+})();
