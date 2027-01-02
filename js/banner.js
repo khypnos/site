@@ -9,7 +9,7 @@
     enabled: true, // <-- passez à true pour réactiver la campagne
     text: "Le livre d'Annales 2026 voie externe est disponible !", // texte du bandeau
     cta: "Acheter sur Amazon",  // texte du bouton CTA
-    url: "medecin/annales/achat_corrections.html", // lien du bouton CTA
+    url: "/medecin/annales/achat_corrections.html", // lien du bouton CTA
     icon: "bell",          // "sparkles" | "rocket" | "bell" | "none"
     variant: "minimal",           // "dark" | "gradient" | "minimal" | "elegance"
     dismissible: true,         // affiche une croix de fermeture
